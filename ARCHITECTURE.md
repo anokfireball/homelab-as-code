@@ -89,7 +89,7 @@ os_base       → base OS config
 os_check      → OS-level checks/assertions
 tailscale     → Tailscale mesh VPN for connectivity back to the cluster
 ansible-pull  → GitOps outside k8s (ansible-pull + SOPS)
-caddy         → Caddy reverse proxy built from source with Cloudflare/netcup/porkbun DNS plugins
+caddy         → Caddy reverse proxy built from source with the Cloudflare DNS plugin
 ```
 
 ---
@@ -639,7 +639,7 @@ Renovate uses regex custom managers to track versions that are not in standard H
 
 A VPS at netcup acts as the public-facing entry point for select services. It connects back to the cluster exclusively via Tailscale and forwards traffic using Caddy.
 
-- Caddy is built from source with DNS provider plugins (Cloudflare, netcup, porkbun) for ACME TLS
+- Caddy is built from source with the Cloudflare DNS plugin for ACME TLS
 - Configuration is managed via `ansible-pull` (GitOps without Kubernetes)
 - SOPS is used on the gateway, same as the cluster
 - Only specific services are exposed; the internal cluster is not otherwise reachable from the internet

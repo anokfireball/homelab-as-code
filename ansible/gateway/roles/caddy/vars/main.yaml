@@ -4,10 +4,6 @@ go_version: 1.27.4
 caddy_version: v2.11.9
 # renovate: datasource=github-tags depName=caddy-dns/cloudflare extractVersion=^(?<version>v\d+\.\d+\.\d+)$
 caddy_cloudflare_version: v0.2.4
-# renovate: datasource=github-tags depName=caddy-dns/netcup extractVersion=^(?<version>v\d+\.\d+\.\d+)$
-caddy_netcup_version: v1.0.0
-# renovate: datasource=github-tags depName=caddy-dns/porkbun extractVersion=^(?<version>v\d+\.\d+\.\d+)$
-caddy_porkbun_version: v0.3.1
 
 # DNS provider secrets are passed to Caddy via systemd LoadCredential= so they
 # never land in the world-readable Caddyfile. Sources are root-only; systemd
@@ -16,15 +12,14 @@ caddy_credentials_source_dir: /etc/caddy/credentials
 caddy_credentials_dir: /run/credentials/caddy.service
 caddy_credentials:
   - cloudflare_api_token
-  - netcup_customer_number
-  - netcup_api_key
-  - netcup_api_password
-  - porkbun_api_key
-  - porkbun_api_secret_key
 
-# Optional per-proxy `blocked_paths`: Caddy path matcher patterns answered with
-# a 404 by Caddy instead of being proxied. The path matcher is case-insensitive
-# and matches the decoded, cleaned path (dot segments resolved, slashes merged).
+# Per-proxy path filtering, both optional. Caddy path matcher patterns are
+# case-insensitive and match the decoded, cleaned path (dot segments resolved,
+# slashes merged); query strings are ignored. A pattern without a wildcard only
+# matches that exact path, so list `/x` and `/x/*` separately.
+#   blocked_paths: answered with a 404 by Caddy instead of being proxied.
+#   allowed_paths: everything else is answered with a 404 (internal-only routes).
+# Blocked routes stay reachable through the in-cluster Envoy gateway (LAN).
 caddy_revserse_proxies:
   - subdomain: bitwarden
     tailnet_node: homelab-bitwarden
@@ -39,17 +34,74 @@ caddy_revserse_proxies:
   - subdomain: nextcloud
     tailnet_node: homelab-nextcloud
     port: 8080
+    # Admin UI, app management, updater and CLI entrypoints stay LAN-only.
+    # Sync (/remote.php/dav), share links, login flow and OCS client APIs stay open.
+    blocked_paths:
+      - /settings/admin*
+      - /index.php/settings/admin*
+      - /settings/apps*
+      - /index.php/settings/apps*
+      - /index.php/apps/logreader*
+      - /cron.php
+      - /updater*
+      - /occ
+      - /console.php
   - subdomain: immich
     tailnet_node: homelab-immich
     port: 2283
+    # Admin web UI and admin-only API stay LAN-only. The mobile app, shared
+    # links and /api/api-keys (per-user keys) stay open.
+    blocked_paths:
+      - /admin
+      - /admin/*
+      - /api/admin
+      - /api/admin/*
+      - /api/system-config
+      - /api/system-config/*
+      - /api/system-metadata
+      - /api/system-metadata/*
+      - /api/jobs
+      - /api/jobs/*
+      - /api/queues
+      - /api/queues/*
+      - /api/server/statistics
   - subdomain: n8n
     tailnet_node: homelab-n8n
     port: 5678
+    # Only webhook/form ingestion is exposed. The editor, /rest (including the
+    # OAuth credential callbacks, which run in the admin's own browser and reach
+    # Envoy via split-horizon DNS) and /api/v1 stay LAN-only. Prefixes are n8n's
+    # defaults; update if N8N_ENDPOINT_* is set.
+    allowed_paths:
+      - /webhook/*
+      - /form/*
+      - /webhook-waiting/*
+      - /form-waiting/*
+      - /healthz
+      - /healthz/readiness
   - subdomain: paperless
     tailnet_node: homelab-paperless
     port: 8000
+    # Django admin and the unauthenticated OpenAPI schema stay LAN-only.
+    blocked_paths:
+      - /admin
+      - /admin/*
+      - /api/schema
+      - /api/schema/*
 
 caddy_reverse_proxies_ext:
   - subdomain: links
     tailnet_node: homelab-homepage-ext
     port: 3000
+    # Unauthenticated homepage API routes that expose cluster state or proxy
+    # credentials; the ext page uses none of them.
+    blocked_paths:
+      - /api/kubernetes
+      - /api/kubernetes/*
+      - /api/docker
+      - /api/docker/*
+      - /api/services/proxy
+      - /api/mcp
+      - /api/widgets/customapi
+      - /api/widgets/resources
+      - /api/validate
