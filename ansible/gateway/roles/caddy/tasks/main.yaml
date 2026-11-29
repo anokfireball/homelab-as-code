@@ -85,32 +85,10 @@
   when: caddy_binary.stat.exists
   changed_when: false
 
-- name: get netcup plugin version
-  shell: |
-    set -o pipefail
-    /opt/caddy/caddy list-modules --versions | grep dns.providers.netcup | awk '{print $2}' || true
-  args:
-    executable: /bin/bash
-  register: built_netcup_version
-  when: caddy_binary.stat.exists
-  changed_when: false
-
-- name: get porkbun plugin version
-  shell: |
-    set -o pipefail
-    /opt/caddy/caddy list-modules --versions | grep dns.providers.porkbun | awk '{print $2}' || true
-  args:
-    executable: /bin/bash
-  register: built_porkbun_version
-  when: caddy_binary.stat.exists
-  changed_when: false
-
 - name: build caddy
   command: >
     xcaddy build {{ caddy_version }}
     --with github.com/caddy-dns/cloudflare@{{ caddy_cloudflare_version }}
-    --with github.com/caddy-dns/netcup@{{ caddy_netcup_version }}
-    --with github.com/caddy-dns/porkbun@{{ caddy_porkbun_version }}
   args:
     chdir: /opt/caddy
   environment:
@@ -119,9 +97,7 @@
   when: >
     not caddy_binary.stat.exists or
     built_caddy_version.stdout != caddy_version or
-    (built_cloudflare_version.stdout | default('')) != caddy_cloudflare_version or
-    (built_netcup_version.stdout | default('')) != caddy_netcup_version or
-    (built_porkbun_version.stdout | default('')) != caddy_porkbun_version
+    (built_cloudflare_version.stdout | default('')) != caddy_cloudflare_version
 
 - name: copy caddy binary
   copy:

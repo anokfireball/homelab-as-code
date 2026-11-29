@@ -1,3 +1,13 @@
+{
+    servers {
+        timeouts {
+            # Drop clients that dribble request headers (slowloris). read_body is
+            # deliberately unset: media and file uploads are large and slow.
+            read_header 10s
+        }
+    }
+}
+
 (https_dns) {
     tls {
         issuer acme {
@@ -7,31 +17,12 @@
         }
     }
 }
-(https_dns_ext_1) {
-    tls {
-        issuer acme {
-            dns netcup {
-                customer_number {file.{{ caddy_credentials_dir }}/netcup_customer_number}
-                api_key {file.{{ caddy_credentials_dir }}/netcup_api_key}
-                api_password {file.{{ caddy_credentials_dir }}/netcup_api_password}
-            }
-            propagation_timeout 900s
-            propagation_delay 600s
-            resolvers 1.1.1.1
-            profile tlsserver
-        }
-    }
-}
-(https_dns_ext_2) {
-    tls {
-        issuer acme {
-            dns porkbun {
-                api_key {file.{{ caddy_credentials_dir }}/porkbun_api_key}
-                api_secret_key {file.{{ caddy_credentials_dir }}/porkbun_api_secret_key}
-            }
-            resolvers 1.1.1.1
-            profile tlsserver
-        }
+
+(security_headers) {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        -Server
     }
 }
 
@@ -53,23 +44,29 @@
 
 {% for proxy in caddy_revserse_proxies %}
 {{ proxy.subdomain }}.{{ service_domain }} {
+{% if proxy.allowed_paths is defined %}
+    @not_allowed not path {{ proxy.allowed_paths | join(' ') }}
+    respond @not_allowed 404
+{% endif %}
 {% if proxy.blocked_paths is defined %}
     @blocked_paths path {{ proxy.blocked_paths | join(' ') }}
     respond @blocked_paths 404
 {% endif %}
     reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }}
+    import security_headers
     import https_dns
 }
 {% endfor %}
 
 {% for proxy in caddy_reverse_proxies_ext %}
-{{ proxy.subdomain }}.{{ ext_domain_1 }} {
+{{ proxy.subdomain }}.{{ ext_domain_1 }}, {{ proxy.subdomain }}.{{ ext_domain_2 }} {
+{% if proxy.blocked_paths is defined %}
+    @blocked_paths path {{ proxy.blocked_paths | join(' ') }}
+    respond @blocked_paths 404
+{% endif %}
     reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }}
-    import https_dns_ext_1
-}
-{{ proxy.subdomain }}.{{ ext_domain_2 }} {
-    reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }}
-    import https_dns_ext_2
+    import security_headers
+    import https_dns
 }
 {% endfor %}
 
