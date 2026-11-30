@@ -78,10 +78,11 @@ spec:
         mountPath: "/data"
         storageClass: cluster-scratch
         size: 5Gi
-    redis:
-      enabled: false
-    cnpg:
-      main:
+    # The database is the hand-managed n8n-postgresql cluster above; keep the chart's bundled ones off.
+    dependencies:
+      postgresql:
+        enabled: false
+      valkey:
         enabled: false
     portal:
       open:
