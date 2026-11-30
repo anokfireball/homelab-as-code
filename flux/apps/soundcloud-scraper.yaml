@@ -38,7 +38,7 @@ spec:
           main:
             image:
               repository: ghcr.io/anokfireball/soundcloud-scraper
-              tag: v1.3.4@sha256:979ea94d3f0c4ad50c5b9a6765827c2ca392f05ee8a4839764186153830de20f
+              tag: v1.3.5@sha256:91277f0bd7d55c96f34dfa2b19aed091c04445eee4621584d98d0dfd7c75e416
             env:
               DATA_DIR: /data
               SOUNDCLOUD_USERNAME: psykko0
