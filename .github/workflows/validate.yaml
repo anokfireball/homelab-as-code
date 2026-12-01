@@ -173,7 +173,7 @@ jobs:
     # same binary the cluster runs, and Renovate's github-actions manager
     # keeps `container.image` current.
     container:
-      image: ghcr.io/renovatebot/renovate:45.7.0@sha256:52d0aaf7baca78a29b5c904efd7f555c64493f1f35898859ea6880f09c8c3abc
+      image: ghcr.io/renovatebot/renovate:45.9.1@sha256:059ac44a64afaa8a31e686f444842453412c7176b06367eff0989adfcc1f4496
       options: --user root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
