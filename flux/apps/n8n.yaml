@@ -57,11 +57,11 @@ spec:
   values:
     image:
       repository: ghcr.io/n8n-io/n8n
-      tag: "3.5.0@sha256:cbc1b633ca02c086a4dd66d21edb6a5a0b2cec43f9399c85fc8179bcd5801790"
+      tag: "3.5.1@sha256:c8d3b4ccb9e27df712057d17be18469c4aed8243309e392191ec49bf1a37697e"
       pullPolicy: IfNotPresent
     runnersImage:
       repository: n8nio/runners
-      tag: "3.5.0@sha256:081a5330f4fbb81e9e1c44235e54bd6fba4adc7ea81198caf1ad4f9d39ce74aa"
+      tag: "3.5.1@sha256:79fa32a067ae6bbeffe388a2bd6dbe075db2de03aa3987400d0db420c708ca25"
       pullPolicy: IfNotPresent
     service:
       main:
