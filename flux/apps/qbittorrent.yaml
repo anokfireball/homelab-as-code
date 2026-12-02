@@ -35,7 +35,7 @@ spec:
           run-permissions:
             image:
               repository: ghcr.io/anokfireball/base-image
-              tag: 3.24.4@sha256:b20f348d6e11ca59a350ca7cb6e7c99df691dbfb74f9615bc5d83d624ed0d9e8
+              tag: 3.24.4@sha256:873115ac2d2f5c7b640839160ade8c2047aa3e31af4b17911812d6acc19df6e5
             command: ["chown"]
             args: ["1000:1000", "/run"]
             securityContext:
@@ -198,7 +198,7 @@ spec:
           logs:
             image:
               repository: ghcr.io/anokfireball/base-image
-              tag: 3.24.4@sha256:b20f348d6e11ca59a350ca7cb6e7c99df691dbfb74f9615bc5d83d624ed0d9e8
+              tag: 3.24.4@sha256:873115ac2d2f5c7b640839160ade8c2047aa3e31af4b17911812d6acc19df6e5
             command: ["tail"]
             args: ["-F", "/config/qBittorrent/logs/qbittorrent.log"]
             securityContext:
@@ -216,7 +216,7 @@ spec:
           vpn-report:
             image:
               repository: ghcr.io/anokfireball/base-image
-              tag: 3.24.4@sha256:b20f348d6e11ca59a350ca7cb6e7c99df691dbfb74f9615bc5d83d624ed0d9e8
+              tag: 3.24.4@sha256:873115ac2d2f5c7b640839160ade8c2047aa3e31af4b17911812d6acc19df6e5
             command: ["sh", "/healthcheck/report-vpn.sh"]
             env:
               GATUS_URL: https://gatus.${SERVICE_DOMAIN}/api/v1/endpoints/services_gluetun-vpn-[push]/external
