@@ -47,7 +47,7 @@ At the highest possible level, this repo and HaC workflow consists of three part
 
 In addition to the core homelab IaC, there is one more loosely related stage:
 - [ansible/gateway](ansible/gateway) contains system configuration for a remotely hosted ingress gateway used to expose select services publicly.
-  This includes setup of [GitOps](https://docs.ansible.com/ansible/latest/cli/ansible-pull.html) outside of Kubernetes, [mesh networking](https://tailscale.com/) outside of Kubernetes, and a [reverse proxy](https://caddyserver.com/) with ACME support.
+  This includes setup of [GitOps](https://docs.ansible.com/ansible/latest/cli/ansible-pull.html) outside of Kubernetes, [mesh networking](https://tailscale.com/) outside of Kubernetes, a [reverse proxy](https://caddyserver.com/) with ACME support, and [intrusion prevention](https://www.crowdsec.net/) that drops malicious traffic at the firewall.
   The included Ansible playbook performs the required tasks on a manually provisioned gateway via SSH and a dedicated Ansible user also created manually.
   After completion of this stage, the public gateway is set up and ready to reverse proxy connections to the cluster.
 
@@ -401,6 +401,31 @@ In addition to the core homelab IaC, there is one more loosely related stage:
     </tr>
 </table>
 
+### 🌐 Public Gateway
+
+Runs on the [gateway](ansible/gateway) host rather than inside the cluster.
+
+<table>
+    <tr>
+        <th></th>
+        <th>Name</th>
+        <th>Purpose</th>
+        <th>Notes</th>
+    </tr>
+    <tr>
+        <td><img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/caddy.svg"></td>
+        <td><a href="https://caddyserver.com/">Caddy</a></td>
+        <td>Reverse Proxy with Automatic HTTPS</td>
+        <td>custom build via <a href="https://github.com/caddyserver/xcaddy">xcaddy</a> for the Cloudflare ACME DNS module</td>
+    </tr>
+    <tr>
+        <td><img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/crowdsec.svg"></td>
+        <td><a href="https://www.crowdsec.net/">CrowdSec</a></td>
+        <td>Collaborative Intrusion Prevention</td>
+        <td>bans enforced via the <a href="https://github.com/crowdsecurity/cs-firewall-bouncer">nftables bouncer</a>, plus the community blocklist</td>
+    </tr>
+</table>
+
 ## ☁️ Cloud Dependencies
 
 While the ultimate goal is to have as self-sufficient of a setup as possible, some external services are still required for proper operation.
@@ -412,6 +437,7 @@ While the ultimate goal is to have as self-sufficient of a setup as possible, so
 | [Cloudflare](https://www.cloudflare.com/) | Public DNS Auth Hosting                  |                                                     |
 | [Let's Encrypt](https://letsencrypt.org/) | SSL Certificates                         |                                                     |
 | [netcup](https://www.netcup.de/)          | Public Reverse-Proxy for Select Services |                                                     |
+| [CrowdSec](https://www.crowdsec.net/)     | Threat Intelligence                      | community blocklist, shares attack signals back     |
 | [BackBlaze](https://www.backblaze.com/)   | Cloud Storage for Backups                | the "3" in 3-2-1 for the really important data      |
 | [TailScale](https://tailscale.com/)       | Overlay Mesh VPN                         | used for split-horizon and a direct route back home |
 | VPN Provider                              | VPN Gateway                              | unassociated external IP for all the Linux ISOs     |
