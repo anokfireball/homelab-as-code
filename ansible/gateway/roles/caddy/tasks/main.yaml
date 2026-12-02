@@ -122,6 +122,26 @@
     create_home: true
     state: present
 
+- name: make sure caddy log folder exists
+  file:
+    path: /var/log/caddy
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: '0750'
+
+# CrowdSec tails this literal path only if it exists when CrowdSec starts;
+# Caddy's roller creates it lazily on the first logged request.
+- name: make sure caddy access log exists
+  file:
+    path: /var/log/caddy/access.log
+    state: touch
+    owner: caddy
+    group: caddy
+    mode: '0600'
+    access_time: preserve
+    modification_time: preserve
+
 - name: download caddy systemd service file
   get_url:
     url: https://raw.githubusercontent.com/caddyserver/dist/refs/tags/{{ caddy_version }}/init/caddy.service

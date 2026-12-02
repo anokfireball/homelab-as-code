@@ -1,0 +1,3 @@
+# Managed by Ansible (roles/crowdsec). Listed scenarios alert but never ban.
+simulation: false
+exclusions: {{ crowdsec_simulated_scenarios | to_json }}

@@ -1,0 +1,11 @@
+name: gateway/whitelist
+description: "Never alert on the tailnet, Gatus, or authenticated Nextcloud WebDAV traffic"
+whitelist:
+  reason: "gateway whitelist"
+  ip: {{ crowdsec_whitelist_ips | to_json }}
+  cidr: {{ crowdsec_whitelist_cidrs | to_json }}
+  expression:
+    # A 2xx on Nextcloud's WebDAV root means the client authenticated. Uploads
+    # (PUT 201, MOVE, MKCOL ...) are not covered by crowdsecurity/nextcloud-whitelist,
+    # and syncing files named *.sql, *.bak, *.exe ... would trip http-sensitive-files.
+    - "evt.Meta.service == 'http' && evt.Meta.target_fqdn startsWith 'nextcloud.' && evt.Meta.http_path matches '^/remote.php/(web)?dav/' && evt.Meta.http_status startsWith '2'"
