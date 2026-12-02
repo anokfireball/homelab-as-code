@@ -1,0 +1,114 @@
+- name: Add CrowdSec repository
+  ansible.builtin.deb822_repository:
+    name: crowdsec
+    types: deb
+    uris: https://packagecloud.io/crowdsec/crowdsec/any/
+    suites: any
+    components:
+      - main
+    signed_by: https://packagecloud.io/crowdsec/crowdsec/gpgkey
+    state: present
+  register: crowdsec_repo
+
+- name: Gather installed package versions
+  package_facts:
+    manager: apt
+
+- name: Update apt cache
+  apt:
+    update_cache: true
+  when: >
+    crowdsec_repo.changed or
+    (ansible_facts.packages['crowdsec'] | default([{'version': ''}]))[0].version != crowdsec_version or
+    (ansible_facts.packages['crowdsec-firewall-bouncer-nftables'] | default([{'version': ''}]))[0].version != crowdsec_firewall_bouncer_version
+
+- name: Make sure crowdsec acquisition folder exists
+  file:
+    path: /etc/crowdsec/acquis.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Must run before the package install: its postinst starts crowdsec, which
+# refuses to start with "no datasource enabled".
+- name: Configure crowdsec log sources
+  copy:
+    src: acquis-{{ item }}.yaml
+    dest: /etc/crowdsec/acquis.d/{{ item }}.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - caddy
+    - sshd
+  register: crowdsec_acquisition
+
+# Skip the package's `cscli setup unattended`, which would write its own
+# acquisition files and install extra collections.
+- name: Install crowdsec
+  apt:
+    name: "crowdsec={{ crowdsec_version }}"
+    state: present
+  environment:
+    CROWDSEC_SETUP_UNATTENDED_DISABLE: "1"
+
+- name: Install crowdsec hub collections
+  command: "cscli collections install {{ crowdsec_collections | join(' ') }}"
+  register: crowdsec_collections_install
+  changed_when: "'Nothing to install or remove.' not in (crowdsec_collections_install.stdout + crowdsec_collections_install.stderr)"
+
+- name: Install crowdsec hub parsers
+  command: "cscli parsers install {{ crowdsec_parsers | join(' ') }}"
+  register: crowdsec_parsers_install
+  changed_when: "'Nothing to install or remove.' not in (crowdsec_parsers_install.stdout + crowdsec_parsers_install.stderr)"
+
+- name: obtain crowdsec secrets
+  community.sops.load_vars:
+    file: secrets.sops.yaml
+
+- name: Whitelist gateway infrastructure in crowdsec
+  template:
+    src: gateway-whitelist.yaml.j2
+    dest: /etc/crowdsec/parsers/s02-enrich/gateway-whitelist.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  register: crowdsec_whitelist
+
+- name: Configure crowdsec simulation mode
+  template:
+    src: simulation.yaml.j2
+    dest: /etc/crowdsec/simulation.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  register: crowdsec_simulation
+
+- name: Ensure crowdsec service is enabled and started
+  systemd:
+    name: crowdsec
+    enabled: true
+    state: started
+
+# The unit validates with `crowdsec -t` before reloading, so a bad file fails
+# the task and keeps the running config. Reload resets leaky buckets, so the
+# cscli installs above must stay idempotent.
+- name: Reload crowdsec if required
+  systemd:
+    name: crowdsec
+    state: reloaded
+  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed
+
+# The postinst registers the bouncer with the local LAPI and writes the API key
+# into /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml; keep it untemplated.
+- name: Install crowdsec nftables firewall bouncer
+  apt:
+    name: "crowdsec-firewall-bouncer-nftables={{ crowdsec_firewall_bouncer_version }}"
+    state: present
+
+- name: Ensure crowdsec firewall bouncer is enabled and started
+  systemd:
+    name: crowdsec-firewall-bouncer
+    enabled: true
+    state: started

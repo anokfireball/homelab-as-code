@@ -37,13 +37,27 @@
     }
 }
 
+(access_log) {
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 50MiB
+            roll_keep 5
+            roll_keep_for 720h
+        }
+        format json
+    }
+}
+
 {{ public_ip }} {
+    import access_log
     respond /health "ok"
+    respond 404
     import https_ip
 }
 
 {% for proxy in caddy_revserse_proxies %}
 {{ proxy.subdomain }}.{{ service_domain }} {
+    import access_log
 {% if proxy.allowed_paths is defined %}
     @not_allowed not path {{ proxy.allowed_paths | join(' ') }}
     respond @not_allowed 404
@@ -60,6 +74,7 @@
 
 {% for proxy in caddy_reverse_proxies_ext %}
 {{ proxy.subdomain }}.{{ ext_domain_1 }}, {{ proxy.subdomain }}.{{ ext_domain_2 }} {
+    import access_log
 {% if proxy.blocked_paths is defined %}
     @blocked_paths path {{ proxy.blocked_paths | join(' ') }}
     respond @blocked_paths 404
@@ -71,6 +86,7 @@
 {% endfor %}
 
 :80, :443 {
+    import access_log
     abort
 }
 

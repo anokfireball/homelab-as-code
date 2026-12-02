@@ -1,0 +1,31 @@
+# renovate: datasource=deb depName=crowdsec registryUrl=https://packagecloud.io/crowdsec/crowdsec/any?suite=any&components=main&binaryArch=amd64
+crowdsec_version: "1.8.2"
+# renovate: datasource=deb depName=crowdsec-firewall-bouncer-nftables registryUrl=https://packagecloud.io/crowdsec/crowdsec/any?suite=any&components=main&binaryArch=amd64
+crowdsec_firewall_bouncer_version: "0.0.38"
+
+# Hub content. Hub items themselves are kept current by the package's
+# crowdsec-hubupdate.timer (daily `cscli hub update` + `upgrade`, reload on change).
+# linux: syslog/non-syslog raw parsers, geoip, dateparse, sshd, good-actor whitelists.
+# caddy: caddy-logs, http-logs, base-http-scenarios, http-cve.
+crowdsec_collections:
+  - crowdsecurity/linux
+  - crowdsecurity/caddy
+# whitelists: private ranges (no collection ships it).
+# nextcloud-whitelist: Nextcloud WebDAV/preview requests that otherwise look like probing.
+crowdsec_parsers:
+  - crowdsecurity/whitelists
+  - crowdsecurity/nextcloud-whitelist
+
+# Never alert on these sources.
+crowdsec_whitelist_cidrs:
+  - 100.64.0.0/10        # tailnet IPv4
+  - fd7a:115c:a1e0::/48  # tailnet IPv6
+
+# Staged rollout: these create alerts but no bans until reviewed (see step 4).
+crowdsec_simulated_scenarios:
+  - crowdsecurity/http-probing
+  - crowdsecurity/http-crawl-non_statics
+  - crowdsecurity/http-admin-interface-probing
+  - crowdsecurity/http-generic-bf
+  - LePresidente/http-generic-401-bf
+  - LePresidente/http-generic-403-bf
