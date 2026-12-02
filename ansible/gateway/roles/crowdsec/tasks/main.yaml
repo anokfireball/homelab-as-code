@@ -100,6 +100,8 @@
     state: reloaded
   when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed
 
+- import_tasks: allowlist.yaml
+
 # The postinst registers the bouncer with the local LAPI and writes the API key
 # into /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml; keep it untemplated.
 - name: Install crowdsec nftables firewall bouncer

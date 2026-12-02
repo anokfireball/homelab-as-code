@@ -1,0 +1,57 @@
+# Keeps a LAPI allowlist in sync with the current A/AAAA records of
+# crowdsec_allowlist_hosts. Unlike parser whitelists, allowlists also keep
+# community-blocklist entries and cscli decisions off these addresses.
+# AAAA records are widened to their /64: clients pick their own address in it.
+- name: Resolve crowdsec allowlist hosts
+  # Public resolver, as in gateway-reconcile.sh. A failed lookup keeps the
+  # last known entries (see crowdsec_allowlist_resolved).
+  command: "dig @1.1.1.1 +short +time=3 +tries=2 {{ item.1 }} {{ item.0 }}"
+  loop: "{{ crowdsec_allowlist_hosts | product(['A', 'AAAA']) | list }}"
+  register: crowdsec_allowlist_dns
+  changed_when: false
+  failed_when: false
+
+- name: Read crowdsec allowlist
+  command: "cscli allowlists inspect {{ crowdsec_allowlist_name }} -o json"
+  register: crowdsec_allowlist_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Create crowdsec allowlist
+  command: "cscli allowlists create {{ crowdsec_allowlist_name }} -d 'Managed by Ansible (roles/crowdsec)'"
+  when: crowdsec_allowlist_inspect.rc != 0
+
+- name: Compute crowdsec allowlist entries
+  vars:
+    # dig +short also prints CNAME targets; the patterns below drop them.
+    crowdsec_allowlist_lines: "{{ crowdsec_allowlist_dns.results | selectattr('rc', 'equalto', 0) | map(attribute='stdout_lines') | flatten }}"
+  set_fact:
+    crowdsec_allowlist_resolved: "{{ crowdsec_allowlist_dns.results | rejectattr('rc', 'equalto', 0) | list | length == 0 }}"
+    crowdsec_allowlist_wanted: >-
+      {{ ((crowdsec_allowlist_lines | select('match', '^[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$') | list)
+          + (crowdsec_allowlist_lines | select('match', '^[0-9a-fA-F]*:[0-9a-fA-F:]+$') | map('regex_replace', '$', '/64') | list))
+         | unique | list }}
+    crowdsec_allowlist_present: >-
+      {{ ((crowdsec_allowlist_inspect.stdout | from_json)['items'] | default([], true) | map(attribute='value') | list)
+         if crowdsec_allowlist_inspect.rc == 0 else [] }}
+
+- name: Sync crowdsec allowlist
+  vars:
+    crowdsec_allowlist_new: "{{ crowdsec_allowlist_wanted | difference(crowdsec_allowlist_present) }}"
+    crowdsec_allowlist_stale: "{{ crowdsec_allowlist_present | difference(crowdsec_allowlist_wanted) }}"
+  block:
+    - name: Add current addresses to crowdsec allowlist
+      command: "cscli allowlists add {{ crowdsec_allowlist_name }} {{ crowdsec_allowlist_new | join(' ') }} -d 'resolved from DNS'"
+      when: crowdsec_allowlist_new | length > 0
+
+    - name: Remove stale addresses from crowdsec allowlist
+      command: "cscli allowlists remove {{ crowdsec_allowlist_name }} {{ crowdsec_allowlist_stale | join(' ') }}"
+      when: crowdsec_allowlist_resolved and crowdsec_allowlist_stale | length > 0
+
+    # The allowlist only stops new decisions; a recycled address may already be
+    # banned (e.g. from the community blocklist).
+    - name: Lift existing bans on newly allowlisted addresses
+      command: "cscli decisions delete {{ ('--range ' ~ item ~ ' --contained') if '/' in item else ('--ip ' ~ item) }}"
+      loop: "{{ crowdsec_allowlist_new }}"
+      register: crowdsec_allowlist_unban
+      changed_when: (crowdsec_allowlist_unban.stdout + crowdsec_allowlist_unban.stderr) is not search('"0 decision')

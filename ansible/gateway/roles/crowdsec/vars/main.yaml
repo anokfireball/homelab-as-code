@@ -21,6 +21,10 @@ crowdsec_whitelist_cidrs:
   - 100.64.0.0/10        # tailnet IPv4
   - fd7a:115c:a1e0::/48  # tailnet IPv6
 
+# LAPI allowlist synced from the DNS records of crowdsec_allowlist_hosts
+# (vars/secrets.sops.yaml) on every run; see tasks/allowlist.yaml.
+crowdsec_allowlist_name: dns-hosts
+
 # Staged rollout: these create alerts but no bans until reviewed (see step 4).
 crowdsec_simulated_scenarios:
   - crowdsecurity/http-probing
