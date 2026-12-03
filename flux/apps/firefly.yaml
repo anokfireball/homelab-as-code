@@ -319,7 +319,7 @@ spec:
   values:
     image:
       repository: fireflyiii/data-importer
-      tag: version-2.3.8@sha256:11cef90fe951bc4e8a8310ca9ed2696bd51dc18098f0dc849eff2b2ed8016ea6
+      tag: version-2.3.9@sha256:4d6a81f15c2553f866d6944d65776ee0ab8b04fec7a2aa94d1d0166f6938530d
     fireflyiii:
       url: http://firefly-firefly-iii
       vanityUrl: https://firefly.${SERVICE_DOMAIN}
@@ -416,7 +416,7 @@ spec:
                     initContainers:
                       - name: seed
                         # renovate: datasource=docker depName=fireflyiii/data-importer
-                        image: fireflyiii/data-importer:version-2.3.8@sha256:11cef90fe951bc4e8a8310ca9ed2696bd51dc18098f0dc849eff2b2ed8016ea6
+                        image: fireflyiii/data-importer:version-2.3.9@sha256:4d6a81f15c2553f866d6944d65776ee0ab8b04fec7a2aa94d1d0166f6938530d
                         command: ["sh", "-c", "cp -R /var/www/html/storage/. /seed/storage/ && cp -R /var/www/html/bootstrap/cache/. /seed/bootstrap-cache/ && cp -R /etc/nginx/. /seed/nginx-conf/"]
                         securityContext:
                           allowPrivilegeEscalation: false
