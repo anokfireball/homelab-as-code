@@ -44,7 +44,7 @@ spec:
       version: 1.0.10@sha256:cbd372226037d6dade08015c48177faa14b22b4d5980c873cb71035e52157903
     readinessProbe:
       # renovate: datasource=docker depName=quay.io/mongodb/mongodb-kubernetes-readinessprobe
-      version: 1.0.24@sha256:817bfc1c162eb8dc28f73b5120e2ddf5d412039dbc5354d497b6abc40c79d784
+      version: 1.0.24@sha256:f64d4c85ea6397bb5f092bba23e60b389f286f07b5fe7e84a748d1227d444504
     agent:
       # renovate: datasource=docker depName=quay.io/mongodb/mongodb-agent
       version: 109.0.2.9380-1@sha256:d01b8724705fa15966a926e92756320088691a2d1aac86e62f2b48f7a4036d41
