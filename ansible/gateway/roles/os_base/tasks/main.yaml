@@ -21,6 +21,13 @@
     autoremove: true
     autoclean: true
 
+- name: remove obsolete cloud-init logrotate snippet
+  # cloud-init-base ships the same stanza; the leftover cloud-init conffile
+  # makes logrotate abort with "duplicate log entry".
+  file:
+    path: /etc/logrotate.d/cloud-init
+    state: absent
+
 - name: install common packages
   apt:
     pkg:
