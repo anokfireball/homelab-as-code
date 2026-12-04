@@ -41,7 +41,7 @@ spec:
             - ALL
     versionUpgradeHook:
       # renovate: datasource=docker depName=quay.io/mongodb/mongodb-kubernetes-operator-version-upgrade-post-start-hook
-      version: 1.0.10@sha256:cbd372226037d6dade08015c48177faa14b22b4d5980c873cb71035e52157903
+      version: 1.0.10@sha256:1aa0938caab95f55e95b9727ef652e38c182af4d713d0d4b325e0d44aae9ea59
     readinessProbe:
       # renovate: datasource=docker depName=quay.io/mongodb/mongodb-kubernetes-readinessprobe
       version: 1.0.24@sha256:f64d4c85ea6397bb5f092bba23e60b389f286f07b5fe7e84a748d1227d444504
