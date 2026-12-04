@@ -27,11 +27,14 @@ spec:
       main:
         initContainers:
           # Copies the image's /app and /run into emptyDirs. cp -R (not -a); /app/cache is chowned to uid 33 for php-fpm writes.
+          # The ownership reset keeps retries working: a sandbox restart (kubelet/containerd restart) re-runs init containers
+          # against the existing emptyDir, and with only CHOWN (no DAC_OVERRIDE) root cannot overwrite the uid-33 cache from
+          # the first run, so `cp` failed with EACCES on /seed-app/cache and the pod could never start again.
           seed:
             image:
               repository: ghcr.io/rss-bridge/rss-bridge
               tag: latest@sha256:371f230fd105961d7898f822cc734b2eeff2dabc03942c0c4c4c6e7b5175116f
-            command: ["sh", "-c", "cp -R /app/. /seed-app/ && cp -R /run/. /seed-run/ && chown -R 33:33 /seed-app/cache"]
+            command: ["sh", "-c", "chown -R 0:0 /seed-app /seed-run && cp -R /app/. /seed-app/ && cp -R /run/. /seed-run/ && chown -R 33:33 /seed-app/cache"]
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
