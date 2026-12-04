@@ -173,6 +173,8 @@ spec:
       external:
         controller: main
         type: LoadBalancer
+        # Keeps device source IPs (inform, syslog). Possible because 192.168.1.5 is not shared.
+        externalTrafficPolicy: Local
         annotations:
           metallb.io/allow-shared-ip: default
           metallb.io/address-pool: default-vip

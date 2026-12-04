@@ -135,6 +135,9 @@ spec:
                 GENERIC_TIMEZONE: "Europe/Berlin"
                 N8N_DEFAULT_LOCALE: "de-DE"
                 N8N_USER_FOLDER: /data
+                # Express trust-proxy hops: the edge sends one X-Forwarded-For entry; more hops would
+                # trust client-supplied entries.
+                N8N_PROXY_HOPS: "1"
                 N8N_EDITOR_BASE_URL: https://n8n.${SERVICE_DOMAIN}/
                 WEBHOOK_URL: https://n8n.${SERVICE_DOMAIN}/
                 N8N_RUNNERS_ENABLED: "true"
