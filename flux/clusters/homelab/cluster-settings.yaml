@@ -1,0 +1,13 @@
+---
+# Non-secret variables for Flux postBuild substitution.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-settings
+  namespace: flux-system
+data:
+  # Pod CIDRs (pod_network_cidr_v4/_v6 in ansible/cluster/roles/k8s_cluster/vars/main.yaml),
+  # where Envoy and the Tailscale proxies run. Keep them in private space: app defaults
+  # trust private ranges for X-Forwarded-For.
+  CLUSTER_POD_CIDR_V4: 172.20.0.0/16
+  CLUSTER_POD_CIDR_V6: fd08:172:20::/56

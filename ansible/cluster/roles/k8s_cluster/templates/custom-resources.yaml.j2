@@ -16,14 +16,15 @@ spec:
     nodeAddressAutodetectionV6:
       cidrs:
         - "{{ node_ula_prefix }}/112"
+    # The operator deletes pools removed from this list even if pods still use them.
     ipPools:
-    - name: default-ipv4-ippool
+    - name: pod-cidr-v4
       blockSize: {{ calico_node_subnet_prefix_length_v4 }}
       cidr: {{ pod_network_cidr_v4 }}
       encapsulation: VXLANCrossSubnet
       natOutgoing: Enabled
       nodeSelector: all()
-    - name: default-ipv6-ippool
+    - name: pod-cidr-v6
       blockSize: {{ calico_node_subnet_prefix_length_v6 }}
       cidr: {{ pod_network_cidr_v6 }}
       encapsulation: VXLANCrossSubnet
