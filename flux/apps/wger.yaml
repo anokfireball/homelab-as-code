@@ -516,6 +516,10 @@ spec:
                           - |
                             cp /etc/nginx/nginx.conf /out/nginx.conf
                             sed -i 's|^\( *pid \).*;|\1/tmp/nginx.pid;|' /out/nginx.conf
+                            # The edge's XFF entry becomes $remote_addr, which the site configs pass on as
+                            # X-Real-IP (Anubis keys on it).
+                            sed -i 's|^http {|http {\n    set_real_ip_from ${CLUSTER_POD_CIDR_V4};\n    set_real_ip_from ${CLUSTER_POD_CIDR_V6};\n    real_ip_header X-Forwarded-For;|' /out/nginx.conf
+                            grep -q 'real_ip_header X-Forwarded-For;' /out/nginx.conf
                             cp /src/*.conf /conf/
                             sed -i 's/listen 80;/listen 8080;/' /conf/*.conf
                             grep -q 'listen 8080;' /conf/*.conf

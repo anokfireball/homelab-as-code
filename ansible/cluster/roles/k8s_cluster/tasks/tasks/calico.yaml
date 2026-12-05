@@ -52,6 +52,30 @@
   ignore_errors: true
   changed_when: calico_custom_resource_exists.stdout == '0'
 
+# Replacing the Installation with a different pool set makes the operator delete the live pools.
+- name: read the live Calico Installation IP pools
+  shell: |
+    set -o pipefail
+    kubectl get installation default -o json \
+      | jq -r '.spec.calicoNetwork.ipPools[] | "\(.name)=\(.cidr)"' | sort
+  args:
+    executable: /bin/bash
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: calico_live_pools
+  changed_when: false
+  when: calico_custom_resource_exists.rc == 0 and calico_custom_resource_exists.stdout != '0'
+
+- name: refuse to replace the Calico Installation with a different pool set
+  vars:
+    calico_desired_pools: "pod-cidr-v4={{ pod_network_cidr_v4 }},pod-cidr-v6={{ pod_network_cidr_v6 }}"
+  assert:
+    that:
+      - (calico_live_pools.stdout_lines | join(',')) == calico_desired_pools
+    fail_msg: "Live Calico pools differ from this checkout; migrate the pools on the live cluster first."
+    quiet: true
+  when: calico_custom_resource_exists.rc == 0 and calico_custom_resource_exists.stdout != '0'
+
 - name: apply custom calico resource manifest
   command: |
     kubectl {{ 'create' if calico_custom_resource_exists.stdout == '0' else 'replace' }} -f /etc/calico/custom-resources.yaml

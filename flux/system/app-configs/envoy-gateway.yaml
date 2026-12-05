@@ -128,6 +128,20 @@ metadata:
   namespace: envoy-gateway-system
 spec:
   http3: {}
+  # Early mutations run before Envoy appends the peer to X-Forwarded-For, so upstreams
+  # get exactly one XFF entry; X-Real-IP is rebuilt from the peer. Caddy on neti sends
+  # the same pair.
+  headers:
+    earlyRequestHeaders:
+      mutations:
+        - remove: x-forwarded-for
+        - remove: forwarded
+        - remove: x-real-ip
+        - write:
+            header:
+              name: x-real-ip
+              value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            action: Set
   tls:
     ecdhCurves:
       - X25519MLKEM768

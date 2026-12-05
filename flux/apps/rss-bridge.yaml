@@ -68,6 +68,13 @@ spec:
             timezone = "Europe/Berlin"
             [error]
             output = "http"
+      # Makes $remote_addr (access log, PHP REMOTE_ADDR) the client from the edge's XFF entry.
+      nginx-realip:
+        data:
+          realip.conf: |
+            set_real_ip_from ${CLUSTER_POD_CIDR_V4};
+            set_real_ip_from ${CLUSTER_POD_CIDR_V6};
+            real_ip_header X-Forwarded-For;
     service:
       main:
         controller: main
@@ -100,6 +107,13 @@ spec:
       config:
         type: configMap
         name: rss-bridge-config
+      # conf.d is empty in the image and included from the http block.
+      nginx-realip:
+        type: configMap
+        name: rss-bridge-nginx-realip
+        globalMounts:
+          - path: /etc/nginx/conf.d/realip.conf
+            subPath: realip.conf
       # /app and /run are seeded from the image by the seed init container: the entrypoint writes /app/config.ini.php,
       # nginx writes /run/nginx.pid and php-fpm creates /run/php/php8.2-fpm.sock (E6).
       app:

@@ -26,6 +26,13 @@
     }
 }
 
+# reverse_proxy already replaces X-Forwarded-For with {client_ip} (no
+# trusted_proxies), but passes the client's X-Real-IP and Forwarded through.
+(upstream_client_ip) {
+    header_up X-Real-IP {client_ip}
+    header_up -Forwarded
+}
+
 (https_ip) {
     tls {
         issuer acme {
@@ -66,7 +73,9 @@
     @blocked_paths path {{ proxy.blocked_paths | join(' ') }}
     respond @blocked_paths 404
 {% endif %}
-    reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }}
+    reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }} {
+        import upstream_client_ip
+    }
     import security_headers
     import https_dns
 }
@@ -79,7 +88,9 @@
     @blocked_paths path {{ proxy.blocked_paths | join(' ') }}
     respond @blocked_paths 404
 {% endif %}
-    reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }}
+    reverse_proxy {{ proxy.tailnet_node }}.{{ tailnet_domain }}:{{ proxy.port }} {
+        import upstream_client_ip
+    }
     import security_headers
     import https_dns
 }

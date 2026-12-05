@@ -400,6 +400,9 @@ spec:
               PAPERLESS_OCR_LANGUAGES: deu eng
               PAPERLESS_OCR_LANGUAGE: deu+eng
               PAPERLESS_URL: https://paperless.${SERVICE_DOMAIN}
+              # allauth: use the edge's single X-Forwarded-For entry. Not PAPERLESS_TRUSTED_PROXIES:
+              # python-ipware 3.0.0 drops the client from a single-entry header.
+              PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT: "1"
               PAPERLESS_SECRET_KEY:
                 valueFrom:
                   secretKeyRef:

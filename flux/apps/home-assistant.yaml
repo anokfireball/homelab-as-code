@@ -219,6 +219,8 @@ spec:
     persistence:
       config:
         existingClaim: home-assistant
+        # Reverse-proxy trust (trusted_proxies = pod CIDRs) is UI-managed in /config/.storage/http
+        # (HA ignores http: YAML); update it whenever the pod CIDRs change.
         globalMounts:
           - path: /config
       cache:

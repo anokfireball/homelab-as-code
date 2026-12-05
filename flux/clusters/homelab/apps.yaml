@@ -28,6 +28,8 @@ spec:
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
+      - kind: ConfigMap
+        name: cluster-settings
       # private values of the home-automation stack (EMQX, TasmoAdmin, Home Assistant backup bucket names)
       - kind: Secret
         name: home-automation-vars
