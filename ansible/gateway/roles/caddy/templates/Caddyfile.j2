@@ -62,7 +62,7 @@
     import https_ip
 }
 
-{% for proxy in caddy_revserse_proxies %}
+{% for proxy in caddy_reverse_proxies %}
 {{ proxy.subdomain }}.{{ service_domain }} {
     import access_log
 {% if proxy.allowed_paths is defined %}

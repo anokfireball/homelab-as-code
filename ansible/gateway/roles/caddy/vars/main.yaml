@@ -20,7 +20,7 @@ caddy_credentials:
 #   blocked_paths: answered with a 404 by Caddy instead of being proxied.
 #   allowed_paths: everything else is answered with a 404 (internal-only routes).
 # Blocked routes stay reachable through the in-cluster Envoy gateway (LAN).
-caddy_revserse_proxies:
+caddy_reverse_proxies:
   - subdomain: bitwarden
     tailnet_node: homelab-bitwarden
     port: 80
