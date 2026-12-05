@@ -54,6 +54,8 @@ spec:
       server:
         domain: grafana.${SERVICE_DOMAIN}
         root_url: https://grafana.${SERVICE_DOMAIN}
+        # One log line per request; remote_addr is the client from Envoy's X-Real-IP.
+        router_logging: true
     sidecar:
       image:
         registry: quay.io
