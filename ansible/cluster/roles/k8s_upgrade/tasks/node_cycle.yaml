@@ -73,4 +73,4 @@
 - name: confirm before continuing with the next node
   pause:
     prompt: "{{ inventory_hostname }} done, press enter to continue (ctrl+c, a to abort)"
-  when: upgrade_pause_between_nodes
+  when: upgrade_pause_between_nodes | bool
