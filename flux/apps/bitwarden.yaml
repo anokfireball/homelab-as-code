@@ -114,6 +114,9 @@ spec:
       existingSecret: bitwarden-secrets
       existingSecretKey: admin-token
     timeZone: Europe/Berlin
+    # The chart always renders TRASH_AUTO_DELETE_DAYS and Vaultwarden rejects
+    # an empty value; 0 is the upstream default and keeps trash items forever.
+    trashAutoDeleteDays: "0"
     smtp:
       existingSecret: bitwarden-secrets
       host: ${SMTP_HOST}
