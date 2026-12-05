@@ -202,8 +202,8 @@ Apps never see the client as the TCP peer; they get it from forwarded headers se
 | Tailnet `homelab-<app>` directly | none (L4) | `ts-*` proxy pod, no forwarded headers |
 
 - Both edges send exactly one `X-Forwarded-For` entry and `X-Real-IP`, both the client. Client-supplied `X-Forwarded-For`, `X-Real-IP` and `Forwarded` are dropped (Envoy: `ClientTrafficPolicy` `http3`; Caddy: snippet `upstream_client_ip`).
-- Apps trust these headers only from the pod CIDRs. They are private ranges, so apps whose defaults trust private proxies need no setting. Explicit trust lists use `${CLUSTER_POD_CIDR_V4}`/`${CLUSTER_POD_CIDR_V6}`, never literals.
-- Trust lists kept in app state (Home Assistant, Jellyfin, qBittorrent, SABnzbd) must follow any pod CIDR change.
+- Apps trust these headers only from the pod CIDRs. They are private ranges, so apps whose defaults trust private proxies need no setting. Explicit trust lists use `${CLUSTER_POD_CIDR_V4}`/`${CLUSTER_POD_CIDR_V6}` (Nextcloud also lists `${CLUSTER_SERVICE_CIDR_V4}`/`${CLUSTER_SERVICE_CIDR_V6}`), never literals.
+- Trust lists kept in app state (Home Assistant, Jellyfin, qBittorrent, SABnzbd) must follow any pod CIDR change; SABnzbd `local_ranges` also holds the service CIDRs.
 - Tailnet clients reaching the LAN through the OPNsense subnet router (`petrus`) are SNATed to 192.168.1.1.
 - L4 LoadBalancers on the shared 192.168.1.4 use `externalTrafficPolicy: Cluster` (MetalLB IP sharing), so those apps see node IPs.
 
@@ -386,6 +386,7 @@ postBuild:
 | `${FREENAS_USERNAME}` | TrueNAS API/SSH username for democratic-csi |
 | `${FREENAS_PASSWORD}` | TrueNAS API/SSH password for democratic-csi |
 | `${CLUSTER_POD_CIDR_V4}`, `${CLUSTER_POD_CIDR_V6}` | Pod CIDRs (`cluster-settings`), trusted as proxies for [client IPs](#client-ips) |
+| `${CLUSTER_SERVICE_CIDR_V4}`, `${CLUSTER_SERVICE_CIDR_V6}` | Service CIDRs (`cluster-settings`), for allow lists that cover ClusterIPs (gluetun outbound, Nextcloud `trusted_proxies`) |
 
 ---
 
