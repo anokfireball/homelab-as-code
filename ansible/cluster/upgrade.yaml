@@ -87,4 +87,4 @@
     - include_role:
         name: k8s_upgrade
         tasks_from: restore.yaml
-      when: upgrade_restore or 'restore' in ansible_run_tags
+      when: upgrade_restore | bool or 'restore' in ansible_run_tags

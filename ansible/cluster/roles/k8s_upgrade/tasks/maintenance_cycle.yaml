@@ -11,7 +11,7 @@
     update_cache: true
     # unattended-upgrades may hold the lock
     lock_timeout: 600
-  when: maintenance_apt_upgrade
+  when: maintenance_apt_upgrade | bool
 
 - name: check whether a reboot is required
   stat:
@@ -35,4 +35,4 @@
 - name: confirm before continuing with the next node
   pause:
     prompt: "{{ inventory_hostname }} done, press enter to continue (ctrl+c, a to abort)"
-  when: upgrade_pause_between_nodes
+  when: upgrade_pause_between_nodes | bool

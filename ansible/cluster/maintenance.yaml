@@ -88,4 +88,4 @@
         apply:
           delegate_to: localhost
           run_once: true
-      when: upgrade_restore or 'restore' in ansible_run_tags
+      when: upgrade_restore | bool or 'restore' in ansible_run_tags
