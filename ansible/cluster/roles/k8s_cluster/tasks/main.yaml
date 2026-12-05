@@ -110,5 +110,7 @@
   block:
     - import_tasks: tasks/certs.yaml
 
+# tagged so a Calico upgrade can run alone: cluster.yaml --limit controlplane1 --tags calico
 - import_tasks: tasks/calico.yaml
   when: inventory_hostname == "controlplane1"
+  tags: [calico]
