@@ -2500,18 +2500,24 @@ spec:
     name: shared
     namespace: envoy-gateway-system
   listeners:
-  - name: pinniped-tls
+  # Terminated (not passed through) so the Gateway's http3 ClientTrafficPolicy strips
+  # client-supplied forwarding headers, which the supervisor copies into audit sourceIPs.
+  - name: pinniped-https
     hostname: pinniped.${SERVICE_DOMAIN}
     port: 443
-    protocol: TLS
+    protocol: HTTPS
     tls:
-      mode: Passthrough
+      mode: Terminate
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: pinniped-supervisor-tls
     allowedRoutes:
       namespaces:
         from: All
 ---
 apiVersion: gateway.networking.k8s.io/v1
-kind: TLSRoute
+kind: HTTPRoute
 metadata:
   name: pinniped-supervisor
   namespace: pinniped-supervisor
@@ -2521,7 +2527,7 @@ spec:
     kind: ListenerSet
     name: pinniped-supervisor
     namespace: pinniped-supervisor
-    sectionName: pinniped-tls
+    sectionName: pinniped-https
   hostnames:
   - pinniped.${SERVICE_DOMAIN}
   rules:
@@ -2530,6 +2536,21 @@ spec:
       kind: Service
       name: pinniped-supervisor-oidc
       port: 443
+---
+# The supervisor only serves HTTPS, so Envoy re-encrypts; its certificate is publicly trusted.
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: pinniped-supervisor
+  namespace: pinniped-supervisor
+spec:
+  targetRefs:
+  - group: ""
+    kind: Service
+    name: pinniped-supervisor-oidc
+  validation:
+    hostname: pinniped.${SERVICE_DOMAIN}
+    wellKnownCACertificates: System
 ---
 apiVersion: config.supervisor.pinniped.dev/v1alpha1
 kind: FederationDomain

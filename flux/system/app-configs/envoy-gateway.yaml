@@ -97,8 +97,8 @@ spec:
     # the FIRST listener on that port (Gateway-owned listeners first, then
     # ListenerSets by creationTimestamp) and only exposes 443/UDP on the
     # Service when that first listener is HTTPS. Without this listener the
-    # oldest ListenerSet (pinniped-supervisor, TLS passthrough) owns :443 and
-    # HTTP/3 silently stays unreachable. Do not remove while the http3
+    # oldest ListenerSet owns :443, and if that is ever a TLS passthrough
+    # listener HTTP/3 silently stays unreachable. Do not remove while the http3
     # ClientTrafficPolicy below exists.
     - name: https-anchor
       protocol: HTTPS
@@ -118,8 +118,8 @@ spec:
 # `shared`, including all ListenerSet-owned listeners. Envoy adds
 # `alt-svc: h3=":443"; ma=86400` automatically. A ListenerSet-scoped
 # ClientTrafficPolicy REPLACES these settings for its listener, so any such
-# policy must repeat `http3: {}`. TLS passthrough listeners (pinniped) are
-# unaffected and stay TCP-only.
+# policy must repeat `http3: {}` and the header mutations. TLS passthrough
+# listeners are unaffected and stay TCP-only.
 # Hybrid PQ (X25519MLKEM768) first; X25519/P-256 keep the classical fallback.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
