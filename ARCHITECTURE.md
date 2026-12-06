@@ -589,6 +589,8 @@ annotations:
 
 The Grafana sidecar picks these up automatically from any namespace.
 
+Dashboards that exist on grafana.com are imported by ID instead of inlined: `dashboards.<provider>.<name>` with `gnetId` and a pinned `revision` in the Grafana HelmRelease (`flux/system/app-configs/grafana.yaml`). The chart downloads them in an init container when the pod starts, so Grafana needs egress to `grafana.com`. A `datasource` entry rewrites each `${DS_*}` input of the export to the provisioned datasource uid (`prometheus`), because file provisioning does not resolve `__inputs`. Renovate bumps `revision` through the `grafana-dashboard` custom datasource. Each provider is one Grafana folder.
+
 ---
 
 ## Observability
@@ -613,6 +615,8 @@ Apps that export Prometheus metrics include a `ServiceMonitor` with:
 labels:
   release: kube-prometheus-stack
 ```
+
+CNPG instance pods are scraped by the `cnpg-instances` PodMonitor (`cloudnative-pg-system`), which selects `cnpg.io/podRole: instance` in every namespace. Clusters do not set `spec.monitoring.enablePodMonitor`; the chart's `podMonitorEnabled` covers only the operator. A chart ServiceMonitor that selects every Service labelled `app.kubernetes.io/monitor: enabled` also hits the app's own `/metrics`; Nextcloud therefore has its own `nextcloud-metrics` ServiceMonitor that selects only the exporter Service.
 
 ---
 

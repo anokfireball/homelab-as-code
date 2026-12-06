@@ -95,3 +95,19 @@ spec:
       matchExpressions:
         - key: cnpg.io/cluster
           operator: Exists
+---
+# Scrapes the metrics port (9187) of every Cluster's instance pods. The Clusters set no spec.monitoring.enablePodMonitor
+# (deprecated in the operator), and the chart's podMonitorEnabled only covers the operator itself.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: cnpg-instances
+  namespace: cloudnative-pg-system
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchLabels:
+      cnpg.io/podRole: instance
+  podMetricsEndpoints:
+    - port: metrics
