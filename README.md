@@ -107,6 +107,12 @@ In addition to the core homelab IaC, there is one more loosely related stage:
         <td></td>
     </tr>
     <tr>
+        <td><img width="32" src="https://raw.githubusercontent.com/aquasecurity/trivy-operator/main/docs/images/trivy-operator-logo.png"></td>
+        <td><a href="https://aquasecurity.github.io/trivy-operator/">Trivy Operator</a></td>
+        <td>Container Image Vulnerability Scanner</td>
+        <td>daily rescans of all running images, alerts on <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> findings</td>
+    </tr>
+    <tr>
         <td><img width="32" src="https://raw.githubusercontent.com/spegel-org/website/refs/heads/main/static/favicon.svg"></td>
         <td><a href="https://spegel.dev/">Spegel</a></td>
         <td>Cluster-Internal P2P Container Image Distribution</td>
