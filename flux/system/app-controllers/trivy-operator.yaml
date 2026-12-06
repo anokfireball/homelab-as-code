@@ -1,0 +1,196 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trivy-operator
+  namespace: trivy-system
+spec:
+  interval: 1m
+  chart:
+    spec:
+      chart: trivy-operator
+      version: 0.38.1
+      sourceRef:
+        kind: HelmRepository
+        name: aquasecurity
+        namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    # Vulnerability and baked-in secret inventory only; Kyverno audits workload configuration.
+    # `job` is left out so k8up backup Jobs and Helm hooks are not rescanned on every run; the
+    # images they run are scanned through their CronJob/Deployment owners.
+    targetWorkloads: "pod,replicaset,replicationcontroller,statefulset,daemonset,cronjob"
+    operator:
+      # The Trivy server holds the vulnerability DB and the per-layer analysis cache; scan Jobs are
+      # clients and download only layers the server has not analyzed yet.
+      builtInTrivyServer: true
+      scanJobsConcurrentLimit: 2
+      scanJobTimeout: 15m
+      # Reports expire after 24h and are rescanned, so CVEs published after deployment show up within a day.
+      scannerReportTTL: "24h"
+      exposedSecretScannerEnabled: true
+      sbomGenerationEnabled: false
+      configAuditScannerEnabled: false
+      rbacAssessmentScannerEnabled: false
+      infraAssessmentScannerEnabled: false
+      clusterComplianceEnabled: false
+      # No private registries, so no cluster-wide secret access.
+      accessGlobalSecretsAndServiceAccount: false
+      # Per-CVE series for the KEV join, image OS/EOL info, and secret details for the dashboard.
+      metricsVulnIdEnabled: true
+      metricsImageInfo: true
+      metricsExposedSecretInfo: true
+    image:
+      # 0.36.1 is not published on ghcr.io, and mirror.gcr.io (chart default) has no tag list Renovate can read.
+      registry: docker.io
+      repository: aquasec/trivy-operator
+      tag: "0.36.1@sha256:05191a514247ae644dd5cc71306a94f44faff0a6a3fa817235911b911ecebcb9"
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 10000
+      runAsGroup: 10000
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    serviceMonitor:
+      enabled: true
+      labels:
+        release: kube-prometheus-stack
+      # Reports change at most once per scan; 2m keeps the ~30-60k per-CVE series cheap to scrape.
+      interval: 2m
+      endpointAdditionalProperties:
+        scrapeTimeout: 60s
+        metricRelabelings:
+          # Both are fixed per CVE within a report, so dropping them cannot merge two series; they only
+          # add label size and churn (last_modified_date changes whenever the advisory is edited).
+          - action: labeldrop
+            regex: vuln_title|last_modified_date
+    trivyOperator:
+      # The chart's default container securityContext already drops ALL capabilities, forbids privilege
+      # escalation and keeps the root filesystem read-only.
+      scanJobPodTemplatePodSecurityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+    trivy:
+      image:
+        registry: ghcr.io
+        repository: aquasecurity/trivy
+        tag: "0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c"
+      # Server cache (vulnerability DB ~2 GiB unpacked + layer analysis) survives restarts; losing it
+      # means downloading every image once more. cluster-scratch: 1 replica, no backup job, Delete.
+      storageClassName: cluster-scratch
+      storageSize: 5Gi
+      timeout: "14m0s"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 2Gi
+      server:
+        podSecurityContext:
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
+          fsGroup: 65534
+          fsGroupChangePolicy: OnRootMismatch
+          seccompProfile:
+            type: RuntimeDefault
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+  # The chart has no hostUsers value. The operator mounts only an emptyDir and its projected token; the
+  # server an emptyDir and its Longhorn RWO PVC (ext4, idmappable, as Grafana's cluster-scratch PVC).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: trivy-operator
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: trivy-operator
+              spec:
+                template:
+                  spec:
+                    hostUsers: false
+          - target:
+              kind: StatefulSet
+              name: trivy-server
+            patch: |
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: trivy-server
+              spec:
+                template:
+                  spec:
+                    hostUsers: false
+---
+# trivy-operator creates its scan Jobs itself and has no hostUsers setting. Mutating the Job (not the
+# pod) also keeps the Job objects passing audit-user-namespaces, so no PolicyException is needed.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: harden-trivy-scan-jobs
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["batch"]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [jobs]
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              template: Object.spec.template{
+                spec: Object.spec.template.spec{
+                  hostUsers: false
+                }
+              }
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: harden-trivy-scan-jobs
+spec:
+  policyName: harden-trivy-scan-jobs
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: trivy-system
+    # trivy-operator labels every scan Job with this (pkg/vulnerabilityreport/builder.go); the chart creates
+    # no other Jobs in trivy-system, and node-collector/compliance Jobs stay disabled.
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/managed-by: trivy-operator

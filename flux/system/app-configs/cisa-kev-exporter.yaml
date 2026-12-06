@@ -1,0 +1,83 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cisa-kev-exporter
+  namespace: monitoring-system
+spec:
+  interval: 1m
+  chart:
+    spec:
+      chart: prometheus-json-exporter
+      version: 0.20.2
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+        namespace: flux-system
+  values:
+    fullnameOverride: cisa-kev-exporter
+    image:
+      repository: quay.io/prometheuscommunity/json-exporter
+      tag: "v0.7.0@sha256:3a777171d39ad435cb39519e84e0a8b5c63c7e716cc06011f8140cfaabfc1baf"
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65534
+      runAsGroup: 65534
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 256Mi
+    serviceMonitor:
+      enabled: true
+      defaults:
+        labels:
+          release: kube-prometheus-stack
+      targets:
+        # CISA updates the catalog a few times a week; hourly is plenty. Queries read it through
+        # last_over_time(cisa_kev_info[2d]), so a failed scrape or an outage up to two days changes nothing.
+        - name: cisa-kev
+          url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+          module: cisa_kev
+          interval: 1h
+          scrapeTimeout: 60s
+    configuration:
+      config: |
+        modules:
+          cisa_kev:
+            metrics:
+              # Exported as cisa_kev_info (metric name + value name), one series per catalog entry.
+              - name: cisa_kev
+                type: object
+                help: CVE listed in the CISA Known Exploited Vulnerabilities catalog
+                path: '{ .vulnerabilities[*] }'
+                labels:
+                  vuln_id: '{ .cveID }'
+                  date_added: '{ .dateAdded }'
+                  ransomware: '{ .knownRansomwareCampaignUse }'
+                values:
+                  info: 1
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: cisa-kev-exporter
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: cisa-kev-exporter
+              spec:
+                template:
+                  spec:
+                    # Only a configMap volume; its ServiceAccount has no RoleBinding and the exporter never calls the API.
+                    hostUsers: false
+                    automountServiceAccountToken: false
