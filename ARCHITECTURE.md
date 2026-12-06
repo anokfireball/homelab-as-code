@@ -546,7 +546,7 @@ PostgreSQL and MongoDB databases are both backed up via k8up. For CNPG (PostgreS
 | `metallb-system` | MetalLB |
 | `cert-manager-system` | cert-manager |
 | `external-dns-system` | external-dns |
-| `monitoring-system` | Prometheus, Alertmanager, Grafana, Loki, Promtail |
+| `monitoring-system` | Prometheus, Alertmanager, Grafana, Loki, Promtail, CISA KEV exporter |
 | `cloudnative-pg-system` | CloudNativePG operator |
 | `mongodb-system` | MongoDB Kubernetes operator |
 | `k8up-system` | k8up backup/restore |
@@ -555,6 +555,7 @@ PostgreSQL and MongoDB databases are both backed up via k8up. For CNPG (PostgreS
 | `tailscale` | Tailscale operator |
 | `kyverno-system` | Kyverno policy engine |
 | `renovate-system` | Renovate bot |
+| `trivy-system` | Trivy Operator image vulnerability scanner |
 
 ### VPN sidecar pattern (qBittorrent)
 
@@ -604,6 +605,8 @@ The monitoring stack consists of:
 | Loki | Log aggregation and storage |
 | Promtail | Log shipping from nodes/pods to Loki |
 | Scrutiny | SMART disk health monitoring |
+| Trivy Operator | Image vulnerability and baked-in secret inventory |
+| cisa-kev-exporter | CISA Known Exploited Vulnerabilities catalog as `cisa_kev_info` series |
 
 Prometheus is configured with:
 - 90-day retention, 250 GiB size limit
@@ -617,6 +620,14 @@ labels:
 ```
 
 CNPG instance pods are scraped by the `cnpg-instances` PodMonitor (`cloudnative-pg-system`), which selects `cnpg.io/podRole: instance` in every namespace. Clusters do not set `spec.monitoring.enablePodMonitor`; the chart's `podMonitorEnabled` covers only the operator. A chart ServiceMonitor that selects every Service labelled `app.kubernetes.io/monitor: enabled` also hits the app's own `/metrics`; Nextcloud therefore has its own `nextcloud-metrics` ServiceMonitor that selects only the exporter Service.
+
+### Image vulnerability inventory
+
+Trivy Operator (`trivy-system`) scans the image of every running workload with a built-in Trivy server, which keeps the vulnerability DB and the per-layer analysis cache on a `cluster-scratch` PVC. Reports expire after 24 hours, so every image is rescanned daily and CVEs published after deployment show up without an image change. Bare Jobs are not scanned; their images are covered through their CronJob or Deployment owners. Scan Jobs get `hostUsers: false` from the `harden-trivy-scan-jobs` MutatingAdmissionPolicy.
+
+`cisa-kev-exporter` (`monitoring-system`, prometheus-json-exporter) scrapes the CISA KEV catalog hourly into one `cisa_kev_info{vuln_id,date_added,ransomware}` series per entry, which queries join with `trivy_vulnerability_id` on `vuln_id`.
+
+Grafana alert rules (ConfigMap `image-vulnerability-alerts`, folder Security) go straight to the `Pushover` contact point: a KEV CVE running, a new fixable Critical CVE, an image on an end-of-life base OS, and the scanner or the KEV feed going silent. The in-cluster Alertmanager has only a `null` receiver. Unwanted alerts are silenced in Grafana's UI. The "Image vulnerabilities" dashboard (folder Security) is the inventory view.
 
 ---
 
