@@ -433,6 +433,15 @@
     }
   ],
 
+  // grafana.com reports the newest revision of a dashboard as `revision`.
+  "customDatasources": {
+    "grafana-dashboard": {
+      "defaultRegistryUrlTemplate": "https://grafana.com/api/dashboards/{{packageName}}",
+      "format": "json",
+      "transformTemplates": ["{\"releases\": [{\"version\": $string(revision)}]}"]
+    }
+  },
+
   // Versions the built-in managers cannot see.
   "customManagers": [
     // ── Ansible ──────────────────────────────────────────────────────────
@@ -530,6 +539,17 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*image: \"?[^\"\\s@]+:(?<currentValue>[^\"\\s@:]+)@(?<currentDigest>sha256:[a-f0-9]+)\"?",
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*version: (?<currentValue>\\S+)\\n\\s*image:\\n\\s*tag: [^\\s@]+@(?<currentDigest>sha256:[a-f0-9]+)"
       ]
+    },
+    {
+      "customType": "regex",
+      // The chart downloads `gnetId` at `revision`; the revision is not a
+      // version the flux manager sees. Dashboard revisions can change panels
+      // and queries, so the update PR is reviewed (its type is major).
+      "description": "grafana.com dashboard revisions imported by the Grafana chart.",
+      "managerFilePatterns": ["/flux/system/app-configs/grafana.yaml/"],
+      "matchStrings": ["gnetId: (?<depName>\\d+)\\n\\s*revision: (?<currentValue>\\d+)"],
+      "datasourceTemplate": "custom.grafana-dashboard",
+      "versioningTemplate": "regex:^(?<major>\\d+)$"
     },
 
     // ── Flux: vendored manifests and CRD sources ─────────────────────────

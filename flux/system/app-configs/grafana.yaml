@@ -56,6 +56,44 @@ spec:
         root_url: https://grafana.${SERVICE_DOMAIN}
         # One log line per request; remote_addr is the client from Envoy's X-Real-IP.
         router_logging: true
+    # Dashboards imported from grafana.com by ID. Always pin `revision` (the chart defaults to 1).
+    # `datasource` rewrites the ${DS_LOCAL} input of the export to the provisioned Prometheus datasource uid.
+    dashboardProviders:
+      dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+          - name: nextcloud
+            orgId: 1
+            folder: nextcloud
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/nextcloud
+    dashboards:
+      nextcloud:
+        nextcloud:
+          gnetId: 20716
+          revision: 2
+          datasource:
+            - name: DS_LOCAL
+              value: prometheus
+    # Default is -skf, which skips TLS verification; -L is not needed for the download API.
+    defaultCurlOptions: "-sSf"
+    downloadDashboardsImage:
+      registry: docker.io
+      repository: curlimages/curl
+      # renovate: datasource=docker depName=docker.io/curlimages/curl
+      tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    downloadDashboards:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+        seccompProfile:
+          type: RuntimeDefault
     sidecar:
       image:
         registry: quay.io
