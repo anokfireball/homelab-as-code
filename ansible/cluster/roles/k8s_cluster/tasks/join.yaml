@@ -4,12 +4,16 @@
     path: /etc/kubernetes/admin.conf
   register: kubeadm_run_previously
 
+# a config file is required because the init flags cannot set controllerManager.extraArgs
+- name: render kubeadm init configuration
+  template:
+    src: kubeadm-init.yaml.j2
+    dest: /etc/kubernetes/kubeadm-init.yaml
+    mode: "0600"
+  when: inventory_hostname == "controlplane1" and not kubeadm_run_previously.stat.exists
+
 - name: kubeadm init
-  command: >
-    kubeadm init
-    --control-plane-endpoint {{ vip }}:6443
-    --pod-network-cidr {{ pod_network_cidr_v4 }},{{ pod_network_cidr_v6 }}
-    --service-cidr {{ service_cidr_v4 }},{{ service_cidr_v6 }}
+  command: kubeadm init --config /etc/kubernetes/kubeadm-init.yaml
   when: inventory_hostname == "controlplane1" and not kubeadm_run_previously.stat.exists
   changed_when: true
 
