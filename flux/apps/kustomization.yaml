@@ -30,4 +30,5 @@ resources:
   - unifi.yaml
   - vectorchord-catalog.yaml
   - vert.yaml
+  - vulnerability-badges.yaml
   - wger.yaml

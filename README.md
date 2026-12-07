@@ -4,6 +4,10 @@
 
 <img src="https://gatus.kthxbye.cyou/api/v1/endpoints/k8s-homelab_loadbalancer-[http]/health/badge.svg" alt="Cluster Health">
 <a href="https://gatus.kthxbye.cyou/endpoints/k8s-homelab_loadbalancer-[http]"><img src="https://gatus.kthxbye.cyou/api/v1/endpoints/k8s-homelab_loadbalancer-[http]/uptimes/30d/badge.svg" alt="Cluster Uptime"></a>
+<br>
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fanokfireball%2F8f864e5663248e6e39e90a73cee3f835%2Fraw%2Fkev.json" alt="Known-exploited CVEs">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fanokfireball%2F8f864e5663248e6e39e90a73cee3f835%2Fraw%2Feol.json" alt="End-of-life base images">
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fanokfireball%2F8f864e5663248e6e39e90a73cee3f835%2Fraw%2Fcritical.json" alt="Fixable critical CVEs">
 
 <h3>Bootstrap and GitOps sources to get my baremetal homelab set up consistently.</h3>
 
@@ -107,7 +111,7 @@ In addition to the core homelab IaC, there is one more loosely related stage:
         <td></td>
     </tr>
     <tr>
-        <td><img width="32" src="https://raw.githubusercontent.com/aquasecurity/trivy-operator/main/docs/images/trivy-operator-logo.png"></td>
+        <td><img width="32" src="https://cdn.simpleicons.org/trivy"></td>
         <td><a href="https://aquasecurity.github.io/trivy-operator/">Trivy Operator</a></td>
         <td>Container Image Vulnerability Scanner</td>
         <td>daily rescans of all running images, alerts on <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> findings</td>
