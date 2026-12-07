@@ -79,7 +79,7 @@ spec:
         # Current Vaultwarden is built with PG 15, also use that as long as it is supported
         # https://github.com/dani-garcia/vaultwarden/blob/1.32.6/docker/Dockerfile.alpine#L56-L57
         # https://www.postgresql.org/support/versioning/
-        image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:30ef5aecd9afb6f871a0110eb30b2b62c5bfa0fe30efe75e086aa252c2abd387
+        image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:4f2948e980c0dd8d52ee6668ccdb5468a082d08f0aaaac7573ef504632d4575d
         command:
           - /bin/sh
           - -ec
@@ -229,7 +229,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bitwarden-database-backup
-          image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:30ef5aecd9afb6f871a0110eb30b2b62c5bfa0fe30efe75e086aa252c2abd387
+          image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:4f2948e980c0dd8d52ee6668ccdb5468a082d08f0aaaac7573ef504632d4575d
           command:
             - "sleep"
             - "infinity"

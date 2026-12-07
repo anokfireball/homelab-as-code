@@ -12,7 +12,7 @@ metadata:
 spec:
   images:
     - major: 15
-      image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:30ef5aecd9afb6f871a0110eb30b2b62c5bfa0fe30efe75e086aa252c2abd387
+      image: ghcr.io/cloudnative-pg/postgresql:15.20-standard-trixie@sha256:4f2948e980c0dd8d52ee6668ccdb5468a082d08f0aaaac7573ef504632d4575d
     - major: 17
       image: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie@sha256:1c5cf41945f978ab5d0147b48f73f5b39baa06c6c7e369726a25645c69db834f
     - major: 18
