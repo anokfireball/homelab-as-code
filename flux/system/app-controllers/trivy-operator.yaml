@@ -85,7 +85,7 @@ spec:
       image:
         registry: ghcr.io
         repository: aquasecurity/trivy
-        tag: "0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c"
+        tag: "0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
       # Server cache (vulnerability DB ~2 GiB unpacked + layer analysis) survives restarts; losing it
       # means downloading every image once more. cluster-scratch: 1 replica, no backup job, Delete.
       storageClassName: cluster-scratch
