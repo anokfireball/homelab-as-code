@@ -629,6 +629,8 @@ Trivy Operator (`trivy-system`) scans the image of every running workload with a
 
 Grafana alert rules (ConfigMap `image-vulnerability-alerts`, folder Security) go straight to the `Pushover` contact point: a KEV CVE running, a new fixable Critical CVE, an image on an end-of-life base OS, and the scanner or the KEV feed going silent. The in-cluster Alertmanager has only a `null` receiver. Unwanted alerts are silenced in Grafana's UI. The "Image vulnerabilities" dashboard (folder Security) is the inventory view.
 
+The README badges show three of those counts: running known-exploited CVEs, images on an end-of-life base OS, and fixable Critical CVEs. The `vulnerability-badges` CronJob (`default`) reads them from Prometheus once a day and writes them as shields.io endpoint JSON into a public gist, using a token that can only edit gists (`vulnerability-badges-secrets`). It publishes nothing while Prometheus holds no Trivy results, so a silent scanner cannot turn the badges green.
+
 ---
 
 ## Dependency Update Automation
