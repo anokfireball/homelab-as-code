@@ -13,6 +13,11 @@ spec:
         kind: HelmRepository
         name: mongodb
         namespace: flux-system
+  # The chart ships its CRDs in crds/, which Helm leaves alone on upgrade; 1.17 adds voyagerouters and the operator watches it.
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     # The chart builds <registry>/<name>:<version>, so digests ride in the version keys. MongoDB key-signs the
     # operator, hook, readiness probe and agent (cosign.mongodb.com key, E8). mongod (community.mongodb) is unsigned and
