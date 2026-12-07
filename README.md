@@ -111,7 +111,7 @@ In addition to the core homelab IaC, there is one more loosely related stage:
         <td></td>
     </tr>
     <tr>
-        <td><img width="32" src="https://raw.githubusercontent.com/aquasecurity/trivy-operator/main/docs/images/trivy-operator-logo.png"></td>
+        <td><img width="32" src="https://cdn.simpleicons.org/trivy"></td>
         <td><a href="https://aquasecurity.github.io/trivy-operator/">Trivy Operator</a></td>
         <td>Container Image Vulnerability Scanner</td>
         <td>daily rescans of all running images, alerts on <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> findings</td>
