@@ -46,7 +46,7 @@ spec:
       # 0.36.1 is not published on ghcr.io, and mirror.gcr.io (chart default) has no tag list Renovate can read.
       registry: docker.io
       repository: aquasec/trivy-operator
-      tag: "0.36.1@sha256:05191a514247ae644dd5cc71306a94f44faff0a6a3fa817235911b911ecebcb9"
+      tag: "0.37.0@sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46"
     podSecurityContext:
       runAsNonRoot: true
       runAsUser: 10000
