@@ -4,21 +4,27 @@ go_version: 1.27.5
 caddy_version: v2.11.9
 # renovate: datasource=github-tags depName=caddy-dns/cloudflare extractVersion=^(?<version>v\d+\.\d+\.\d+)$
 caddy_cloudflare_version: v0.2.4
+# renovate: datasource=github-tags depName=hslatman/caddy-crowdsec-bouncer extractVersion=^(?<version>v\d+\.\d+\.\d+)$
+caddy_crowdsec_bouncer_version: v0.15.1
 
-# DNS provider secrets are passed to Caddy via systemd LoadCredential= so they
-# never land in the world-readable Caddyfile. Sources are root-only; systemd
-# exposes them to the caddy user under caddy_credentials_dir at service start.
+# Credentials (DNS provider API tokens, CrowdSec bouncer key) are passed to
+# Caddy via systemd LoadCredential= so they never land in the world-readable
+# Caddyfile. Sources are root-only; systemd exposes them to the caddy user
+# under caddy_credentials_dir at service start.
 caddy_credentials_source_dir: /etc/caddy/credentials
 caddy_credentials_dir: /run/credentials/caddy.service
 caddy_credentials:
   - cloudflare_api_token
+  - crowdsec_appsec_api_key
 
-# Per-proxy path filtering, both optional. Caddy path matcher patterns are
-# case-insensitive and match the decoded, cleaned path (dot segments resolved,
-# slashes merged); query strings are ignored. A pattern without a wildcard only
-# matches that exact path, so list `/x` and `/x/*` separately.
+# Per-proxy path filtering and AppSec exclusions, all optional. Caddy path
+# matcher patterns are case-insensitive and match the decoded, cleaned path
+# (dot segments resolved, slashes merged); query strings are ignored. A pattern
+# without a wildcard only matches that exact path, so list `/x` and `/x/*`
+# separately.
 #   blocked_paths: answered with a 404 by Caddy instead of being proxied.
 #   allowed_paths: everything else is answered with a 404 (internal-only routes).
+#   appsec_skip_paths: routed without CrowdSec AppSec inspection.
 # Blocked routes stay reachable through the in-cluster Envoy gateway (LAN).
 caddy_reverse_proxies:
   - subdomain: bitwarden
@@ -46,6 +52,14 @@ caddy_reverse_proxies:
       - /updater*
       - /occ
       - /console.php
+    # WebDAV sync uploads arbitrary user file names and contents: a synced
+    # .env or WordPress backup matches virtual-patching rules and gets the
+    # syncing device banned. Nextcloud authenticates these routes itself.
+    appsec_skip_paths:
+      - /remote.php/dav/*
+      - /remote.php/webdav/*
+      - /public.php/dav/*
+      - /public.php/webdav/*
   - subdomain: immich
     tailnet_node: homelab-immich
     port: 2283

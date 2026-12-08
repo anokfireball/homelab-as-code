@@ -85,10 +85,21 @@
   when: caddy_binary.stat.exists
   changed_when: false
 
+- name: get crowdsec bouncer plugin version
+  shell: |
+    set -o pipefail
+    /opt/caddy/caddy list-modules --versions | grep http.handlers.appsec | awk '{print $2}' || true
+  args:
+    executable: /bin/bash
+  register: built_crowdsec_bouncer_version
+  when: caddy_binary.stat.exists
+  changed_when: false
+
 - name: build caddy
   command: >
     xcaddy build {{ caddy_version }}
     --with github.com/caddy-dns/cloudflare@{{ caddy_cloudflare_version }}
+    --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@{{ caddy_crowdsec_bouncer_version }}
   args:
     chdir: /opt/caddy
   environment:
@@ -97,7 +108,8 @@
   when: >
     not caddy_binary.stat.exists or
     built_caddy_version.stdout != caddy_version or
-    (built_cloudflare_version.stdout | default('')) != caddy_cloudflare_version
+    (built_cloudflare_version.stdout | default('')) != caddy_cloudflare_version or
+    (built_crowdsec_bouncer_version.stdout | default('')) != caddy_crowdsec_bouncer_version
 
 - name: copy caddy binary
   copy:

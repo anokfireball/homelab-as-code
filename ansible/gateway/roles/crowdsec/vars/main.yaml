@@ -7,9 +7,16 @@ crowdsec_firewall_bouncer_version: "0.0.38"
 # crowdsec-hubupdate.timer (daily `cscli hub update` + `upgrade`, reload on change).
 # linux: syslog/non-syslog raw parsers, geoip, dateparse, sshd, good-actor whitelists.
 # caddy: caddy-logs, http-logs, base-http-scenarios, http-cve.
+# sshd-impossible-travel: alert-only scenarios on successful SSH logins (a
+# stolen key used from far away); the parsers come with linux.
+# appsec-*: WAF rules, the appsec-logs parser and the vpatch/native ban
+# scenarios; the latter only fire on in-band matches (see crowdsec_appsec_blocking).
 crowdsec_collections:
   - crowdsecurity/linux
   - crowdsecurity/caddy
+  - crowdsecurity/sshd-impossible-travel
+  - crowdsecurity/appsec-virtual-patching
+  - crowdsecurity/appsec-generic-rules
 # whitelists: private ranges (no collection ships it).
 # nextcloud-whitelist: Nextcloud WebDAV/preview requests that otherwise look like probing.
 crowdsec_parsers:
@@ -25,11 +32,17 @@ crowdsec_whitelist_cidrs:
 # (vars/secrets.sops.yaml) on every run; see tasks/allowlist.yaml.
 crowdsec_allowlist_name: dns-hosts
 
-# Staged rollout: these create alerts but no bans until reviewed (see step 4).
-crowdsec_simulated_scenarios:
-  - crowdsecurity/http-probing
-  - crowdsecurity/http-crawl-non_statics
-  - crowdsecurity/http-admin-interface-probing
-  - crowdsecurity/http-generic-bf
-  - LePresidente/http-generic-401-bf
-  - LePresidente/http-generic-403-bf
+# AppSec (WAF) listener in front of Caddy; must match `crowdsec.appsec_url` in
+# roles/caddy/templates/Caddyfile.j2.
+crowdsec_appsec_listen_addr: 127.0.0.1:7422
+# Bouncer Caddy authenticates to the LAPI as (key: roles/caddy/vars/secrets.sops.yaml).
+crowdsec_appsec_bouncer: caddy-appsec
+# false: detect-only — rules run out-of-band via gateway/appsec-detect, so
+#   matches raise alerts but neither block inline nor feed the ban scenarios;
+#   review them with `cscli alerts list`.
+# true: blocking — crowdsecurity/appsec-default blocks inline and its matches
+#   feed the vpatch/native ban scenarios. Flip after reviewing the alerts.
+crowdsec_appsec_blocking: false
+
+# Staged rollout of new scenarios: listed ones create alerts but no bans.
+crowdsec_simulated_scenarios: []
