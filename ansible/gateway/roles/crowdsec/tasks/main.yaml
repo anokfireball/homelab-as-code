@@ -63,6 +63,35 @@
   register: crowdsec_parsers_install
   changed_when: "'Nothing to install or remove.' not in (crowdsec_parsers_install.stdout + crowdsec_parsers_install.stderr)"
 
+# After the hub installs: the acquisition references hub items, and the local
+# appsec-config lives next to the installed ones.
+- name: Make sure crowdsec appsec-config folder exists
+  file:
+    path: /etc/crowdsec/appsec-configs
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+# Out-of-band only, so matches alert without blocking or banning.
+- name: Configure crowdsec AppSec detect-only config
+  copy:
+    src: appsec-detect.yaml
+    dest: /etc/crowdsec/appsec-configs/gateway-appsec-detect.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  register: crowdsec_appsec_config
+
+- name: Configure crowdsec AppSec listener
+  template:
+    src: acquis-appsec.yaml.j2
+    dest: /etc/crowdsec/acquis.d/appsec.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  register: crowdsec_appsec_acquisition
+
 - name: obtain crowdsec secrets
   community.sops.load_vars:
     file: secrets.sops.yaml
@@ -98,7 +127,19 @@
   systemd:
     name: crowdsec
     state: reloaded
-  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed
+  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed or crowdsec_appsec_config.changed or crowdsec_appsec_acquisition.changed
+
+# Key comes from roles/caddy/vars/secrets.sops.yaml (Caddy reads it via
+# LoadCredential). To rotate, delete the bouncer; the next run re-adds it.
+- name: List crowdsec bouncers
+  command: cscli bouncers list -o json
+  register: crowdsec_bouncers_list
+  changed_when: false
+
+- name: Register crowdsec AppSec bouncer
+  command: "cscli bouncers add {{ crowdsec_appsec_bouncer }} --key {{ crowdsec_appsec_api_key }}"
+  when: crowdsec_appsec_bouncer not in ((crowdsec_bouncers_list.stdout | from_json | default([], true)) | map(attribute='name'))
+  no_log: true
 
 - import_tasks: allowlist.yaml
 

@@ -1,0 +1,8 @@
+# Managed by Ansible (roles/crowdsec).
+source: appsec
+name: appsec
+listen_addr: {{ crowdsec_appsec_listen_addr }}
+appsec_configs:
+  - {{ 'crowdsecurity/appsec-default' if crowdsec_appsec_blocking else 'gateway/appsec-detect' }}
+labels:
+  type: appsec
