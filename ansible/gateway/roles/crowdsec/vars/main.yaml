@@ -1,5 +1,5 @@
 # renovate: datasource=deb depName=crowdsec registryUrl=https://packagecloud.io/crowdsec/crowdsec/any?suite=any&components=main&binaryArch=amd64
-crowdsec_version: "1.8.2"
+crowdsec_version: "1.8.3"
 # renovate: datasource=deb depName=crowdsec-firewall-bouncer-nftables registryUrl=https://packagecloud.io/crowdsec/crowdsec/any?suite=any&components=main&binaryArch=amd64
 crowdsec_firewall_bouncer_version: "0.0.38"
 
