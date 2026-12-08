@@ -160,6 +160,19 @@
       "sourceUrl": "https://github.com/containerd/containerd"
     },
     {
+      // The deb datasource has no source URL.
+      "description": "Release notes for the CrowdSec deb packages.",
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["crowdsec"],
+      "sourceUrl": "https://github.com/crowdsecurity/crowdsec"
+    },
+    {
+      "description": "Release notes for the CrowdSec nftables firewall bouncer deb package.",
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["crowdsec-firewall-bouncer-nftables"],
+      "sourceUrl": "https://github.com/crowdsecurity/cs-firewall-bouncer"
+    },
+    {
       // The image label points at influxdata/influxdata-docker, which has no releases.
       "description": "Release notes for influxdb.",
       "matchDatasources": ["docker"],
