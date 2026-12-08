@@ -25,11 +25,5 @@ crowdsec_whitelist_cidrs:
 # (vars/secrets.sops.yaml) on every run; see tasks/allowlist.yaml.
 crowdsec_allowlist_name: dns-hosts
 
-# Staged rollout: these create alerts but no bans until reviewed (see step 4).
-crowdsec_simulated_scenarios:
-  - crowdsecurity/http-probing
-  - crowdsecurity/http-crawl-non_statics
-  - crowdsecurity/http-admin-interface-probing
-  - crowdsecurity/http-generic-bf
-  - LePresidente/http-generic-401-bf
-  - LePresidente/http-generic-403-bf
+# Staged rollout of new scenarios: listed ones create alerts but no bans.
+crowdsec_simulated_scenarios: []
