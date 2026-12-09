@@ -42,7 +42,7 @@ spec:
             tag: "1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"
           kubectl:
             # renovate: datasource=docker depName=registry.k8s.io/kubectl
-            tag: v1.37.3@sha256:82f06779a0dcd86225ffdb96c005418b9716093a39907a5ecf686d7a22e6b788
+            tag: v1.37.4@sha256:ffa73f706fa1bd37dee6b5300670334b0275a8754ac263f7623b1ff51e219c21
     alertmanager:
       ingress:
         enabled: false
