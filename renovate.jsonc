@@ -529,13 +529,18 @@
     },
     {
       "customType": "regex",
+      // Track the image the MongoDB Community Operator actually runs (quay),
+      // not upstream git tags: the image lags the upstream release, and a bump
+      // to an unpublished tag leaves the pod in ImagePullBackOff.
+      // extractVersion keeps only plain `X.Y.Z-ubi8` tags (no timestamped or
+      // slim variants).
       "description": "MongoDB version of the UniFi MongoDBCommunity resource.",
       "managerFilePatterns": ["/flux/apps/unifi.yaml/"],
       "matchStrings": ["kind: MongoDBCommunity[\\s\\S]*?version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
-      "datasourceTemplate": "github-tags",
-      "packageNameTemplate": "mongodb/mongo",
+      "datasourceTemplate": "docker",
+      "packageNameTemplate": "quay.io/mongodb/mongodb-community-server",
       "versioningTemplate": "semver",
-      "extractVersionTemplate": "^r(?<version>\\d+\\.\\d+\\.\\d+)$"
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-ubi8$"
     },
     {
       "customType": "regex",
