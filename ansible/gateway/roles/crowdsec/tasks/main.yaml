@@ -73,15 +73,20 @@
     group: root
     mode: '0755'
 
-# Out-of-band only, so matches alert without blocking or banning.
-- name: Configure crowdsec AppSec detect-only config
+# Both configs are always present; the listener below picks one. Detect-only
+# runs every rule out-of-band; blocking runs vpatch-* in-band and keeps
+# generic-*/experimental-* out-of-band, so they alert without blocking.
+- name: Configure crowdsec AppSec configs
   copy:
-    src: appsec-detect.yaml
-    dest: /etc/crowdsec/appsec-configs/gateway-appsec-detect.yaml
+    src: "appsec-{{ item }}.yaml"
+    dest: "/etc/crowdsec/appsec-configs/gateway-appsec-{{ item }}.yaml"
     owner: root
     group: root
     mode: '0644'
-  register: crowdsec_appsec_config
+  loop:
+    - detect
+    - block
+  register: crowdsec_appsec_configs
 
 - name: Configure crowdsec AppSec listener
   template:
@@ -127,7 +132,7 @@
   systemd:
     name: crowdsec
     state: reloaded
-  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed or crowdsec_appsec_config.changed or crowdsec_appsec_acquisition.changed
+  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed or crowdsec_appsec_configs.changed or crowdsec_appsec_acquisition.changed
 
 # Key comes from roles/caddy/vars/secrets.sops.yaml (Caddy reads it via
 # LoadCredential). To rotate, delete the bouncer; the next run re-adds it.

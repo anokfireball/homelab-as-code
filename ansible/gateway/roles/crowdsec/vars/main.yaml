@@ -40,9 +40,10 @@ crowdsec_appsec_bouncer: caddy-appsec
 # false: detect-only — rules run out-of-band via gateway/appsec-detect, so
 #   matches raise alerts but neither block inline nor feed the ban scenarios;
 #   review them with `cscli alerts list`.
-# true: blocking — crowdsecurity/appsec-default blocks inline and its matches
-#   feed the vpatch/native ban scenarios. Flip after reviewing the alerts.
-crowdsec_appsec_blocking: false
+# true: blocking — gateway/appsec-block blocks on vpatch-* hits inline and its
+#   matches feed the vpatch/native ban scenarios; generic-*/experimental-*
+#   stay out-of-band and only alert.
+crowdsec_appsec_blocking: true
 
 # Staged rollout of new scenarios: listed ones create alerts but no bans.
 crowdsec_simulated_scenarios: []
