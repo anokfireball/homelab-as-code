@@ -41,8 +41,8 @@ crowdsec_appsec_bouncer: caddy-appsec
 #   matches raise alerts but neither block inline nor feed the ban scenarios;
 #   review them with `cscli alerts list`.
 # true: blocking — crowdsecurity/appsec-default blocks inline and its matches
-#   feed the vpatch/native ban scenarios. Flip after reviewing the alerts.
-crowdsec_appsec_blocking: false
+#   feed the vpatch/native ban scenarios.
+crowdsec_appsec_blocking: true
 
 # Staged rollout of new scenarios: listed ones create alerts but no bans.
 crowdsec_simulated_scenarios: []
