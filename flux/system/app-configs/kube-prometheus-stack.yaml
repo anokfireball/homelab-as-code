@@ -126,7 +126,7 @@ spec:
       hostUsers: false
       image:
         # renovate: datasource=docker depName=registry.k8s.io/kube-state-metrics/kube-state-metrics
-        tag: v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+        tag: v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
     prometheus-node-exporter:
       # Host network, host PID and hostPath mounts of / , /proc and /sys are required: infrastructure component (D1).
       # hostUsers cannot be set with hostNetwork; the chart leaves it unset.
