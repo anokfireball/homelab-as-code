@@ -45,5 +45,8 @@ crowdsec_appsec_bouncer: caddy-appsec
 #   stay out-of-band and only alert.
 crowdsec_appsec_blocking: true
 
+# AppSec scenarios ban longer than ordinary scanners: see templates/profiles.yaml.j2.
+crowdsec_appsec_ban_duration: 24h
+
 # Staged rollout of new scenarios: listed ones create alerts but no bans.
 crowdsec_simulated_scenarios: []

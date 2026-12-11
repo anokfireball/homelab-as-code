@@ -119,6 +119,17 @@
     mode: '0644'
   register: crowdsec_simulation
 
+# Package default updated only by the property update; superseded here so
+# AppSec bans last longer (see templates/profiles.yaml.j2).
+- name: Configure crowdsec profiles
+  template:
+    src: profiles.yaml.j2
+    dest: /etc/crowdsec/profiles.yaml
+    owner: root
+    group: root
+    mode: '0644'
+  register: crowdsec_profiles
+
 - name: Ensure crowdsec service is enabled and started
   systemd:
     name: crowdsec
@@ -132,7 +143,7 @@
   systemd:
     name: crowdsec
     state: reloaded
-  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed or crowdsec_appsec_configs.changed or crowdsec_appsec_acquisition.changed
+  when: crowdsec_acquisition.changed or crowdsec_collections_install.changed or crowdsec_parsers_install.changed or crowdsec_whitelist.changed or crowdsec_simulation.changed or crowdsec_profiles.changed or crowdsec_appsec_configs.changed or crowdsec_appsec_acquisition.changed
 
 # Key comes from roles/caddy/vars/secrets.sops.yaml (Caddy reads it via
 # LoadCredential). To rotate, delete the bouncer; the next run re-adds it.
