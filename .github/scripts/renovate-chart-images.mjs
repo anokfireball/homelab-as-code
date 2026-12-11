@@ -64,6 +64,11 @@ const CHARTS = {
     // The chart renders `image.tag | default .Chart.AppVersion`, and the HelmRelease sets that tag.
     images: [{ name: 'pihole/pihole', values: 'image', tag: { appVersion: true } }],
   },
+  'cloudnative-pg': {
+    file: 'flux/system/app-controllers/cloudnative-pg.yaml',
+    // The chart renders `image.tag | default .Chart.AppVersion`, and the HelmRelease sets that tag.
+    images: [{ name: 'ghcr.io/cloudnative-pg/cloudnative-pg', values: 'image', tag: { appVersion: true } }],
+  },
 };
 
 const TAG_LINE = /^(\s*tag:\s*)(["']?)(.*?)\2(\s*(?:#.*)?)$/;
