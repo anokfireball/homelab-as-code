@@ -51,7 +51,7 @@ spec:
   values:
     image:
       repository: fireflyiii/core
-      tag: version-6.7.15@sha256:f394519b738e72e55ad4f99916f30d04c2668709501a7f4267b50288ffe8db37
+      tag: version-6.7.16@sha256:f74358bb18f664fd6ad78bb6c3e4d5e3ae8be0787a0d45611fd7e443d5bc5386
     persistence:
       enabled: false
     config:
@@ -164,7 +164,7 @@ spec:
                     initContainers:
                       - name: seed
                         # renovate: datasource=docker depName=fireflyiii/core
-                        image: docker.io/fireflyiii/core:version-6.7.15@sha256:f394519b738e72e55ad4f99916f30d04c2668709501a7f4267b50288ffe8db37
+                        image: docker.io/fireflyiii/core:version-6.7.16@sha256:f74358bb18f664fd6ad78bb6c3e4d5e3ae8be0787a0d45611fd7e443d5bc5386
                         command: ["sh", "-c", "cp -R /var/www/html/storage/. /seed/storage/ && cp -R /var/www/html/bootstrap/cache/. /seed/bootstrap-cache/ && cp -R /etc/nginx/. /seed/nginx-conf/"]
                         securityContext:
                           allowPrivilegeEscalation: false
