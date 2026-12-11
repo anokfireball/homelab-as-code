@@ -531,7 +531,7 @@ spec:
         type: image
         image:
           repository: ghcr.io/anokfireball/paperless-vlm-ocr
-          tag: 0.3.2@sha256:21c6122bd35bd1bd8f447a3c8a700c82d888213476ed6d1a25035d2dca9d1c8d
+          tag: 0.3.3@sha256:31e1f350ae7eb7dcb2b1a2c22bdbde1c660379c573115c820a9656fac82c4c44
         pullPolicy: IfNotPresent
         globalMounts:
           - path: /usr/src/paperless/vlm-ocr
