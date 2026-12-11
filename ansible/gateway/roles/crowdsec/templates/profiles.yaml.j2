@@ -1,0 +1,25 @@
+# Managed by Ansible (roles/crowdsec). Package default profiles plus a longer
+# ban for AppSec scenarios: a vpatch hit is an exploit attempt, not a scan.
+name: appsec_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Ip" && (Alert.Scenario startsWith "crowdsecurity/appsec" || Alert.Scenario startsWith "crowdsecurity/crowdsec-appsec")
+decisions:
+ - type: ban
+   duration: {{ crowdsec_appsec_ban_duration }}
+on_success: break
+---
+name: default_ip_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+ - type: ban
+   duration: 4h
+on_success: break
+---
+name: default_range_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Range"
+decisions:
+ - type: ban
+   duration: 4h
+on_success: break
