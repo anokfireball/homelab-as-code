@@ -273,7 +273,8 @@
         "docker.io/longhornio/csi-provisioner",
         "docker.io/longhornio/csi-resizer",
         "docker.io/longhornio/csi-snapshotter",
-        "pihole/pihole"
+        "pihole/pihole",
+        "ghcr.io/cloudnative-pg/cloudnative-pg"
       ],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "enabled": false
@@ -295,6 +296,16 @@
       "postUpgradeTasks": {
         "commands": ["node .github/scripts/renovate-chart-images.mjs pihole"],
         "fileFilters": ["flux/apps/pihole.yaml"],
+        "executionMode": "update"
+      }
+    },
+    {
+      "description": "CloudNativePG chart update: move the operator image pin to the chart's appVersion in the same PR. The operator and the CRDs shipped by the chart must stay on the same release.",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["cloudnative-pg"],
+      "postUpgradeTasks": {
+        "commands": ["node .github/scripts/renovate-chart-images.mjs cloudnative-pg"],
+        "fileFilters": ["flux/system/app-controllers/cloudnative-pg.yaml"],
         "executionMode": "update"
       }
     },
