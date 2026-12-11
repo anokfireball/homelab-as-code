@@ -119,8 +119,9 @@
     mode: '0644'
   register: crowdsec_simulation
 
-# Package default updated only by the property update; superseded here so
-# AppSec bans last longer (see templates/profiles.yaml.j2).
+# Replaces the package's profiles.yaml: its two default profiles verbatim, plus
+# an AppSec profile first (see templates/profiles.yaml.j2). A package upgrade that
+# changes that conffile is overwritten again on the next run.
 - name: Configure crowdsec profiles
   template:
     src: profiles.yaml.j2
