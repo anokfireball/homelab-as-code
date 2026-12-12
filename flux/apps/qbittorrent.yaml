@@ -91,6 +91,8 @@ spec:
               # the gluetun-auth Secret is mounted at /gluetun/auth; a path without a file left every control-server
               # route unauthenticated
               HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH: /gluetun/auth/config.toml
+              # cluster destinations exempt from the kill switch; not secret
+              FIREWALL_OUTBOUND_SUBNETS: "${CLUSTER_SERVICE_CIDR_V4},${CLUSTER_POD_CIDR_V4}"
             envFrom:
               - secret: gluetun-secrets
             securityContext:
