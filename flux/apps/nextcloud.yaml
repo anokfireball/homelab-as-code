@@ -165,7 +165,7 @@ spec:
       flavor: fpm-alpine
       registry: docker.io
       repository: library/nextcloud
-      tag: 35.0.4-fpm-alpine@sha256:69fbeaa7474f29bbb6622588aa3df9ee2ae43a1210b87e83989f4ee157726cbd
+      tag: 35.0.4-fpm-alpine@sha256:849f61a66603910ad7b68cb868ebd7856eaaf25b42e635810b4bddf5b79bf46b
     resources:
       requests:
         cpu: 50m
@@ -291,7 +291,7 @@ spec:
       # D6: entrypoint.sh configure_redis_session rewrites conf.d/redis-session.ini on every start (line 129); this creates that file in the php-confd emptyDir, which the fpm container mounts as a single file
       extraInitContainers:
         - name: init-redis-session-ini
-          image: docker.io/library/nextcloud:35.0.4-fpm-alpine@sha256:69fbeaa7474f29bbb6622588aa3df9ee2ae43a1210b87e83989f4ee157726cbd
+          image: docker.io/library/nextcloud:35.0.4-fpm-alpine@sha256:849f61a66603910ad7b68cb868ebd7856eaaf25b42e635810b4bddf5b79bf46b
           command: ["touch", "/usr/local/etc/php/conf.d/redis-session.ini"]
           securityContext:
             runAsNonRoot: true
