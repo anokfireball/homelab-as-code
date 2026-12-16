@@ -262,7 +262,7 @@ spec:
           fsGroupChangePolicy: OnRootMismatch
         initImage: docker.io/busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
       jwt:
-        keygenImage: docker.io/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+        keygenImage: docker.io/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
       persistence:
         storageClass: cluster-replicated
       django:
