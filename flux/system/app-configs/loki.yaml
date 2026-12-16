@@ -97,7 +97,7 @@ spec:
     memcached:
       image:
         repository: memcached
-        tag: "1.6.47-alpine@sha256:edb294f612bd402b70e70651e387e826824a67259ec57cebb37048443ce2fd3e"
+        tag: "1.6.47-alpine@sha256:b5b65e6bbe969e2325d6a86f2544f0845baba31ba91a50bdcc4ef1fc55a0b9c4"
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault
