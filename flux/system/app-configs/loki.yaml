@@ -113,7 +113,7 @@ spec:
       image:
         registry: docker.io
         repository: kiwigrid/k8s-sidecar
-        tag: "2.15.0@sha256:86c1d2efd9a9d9283d560c3d77b854a61f7676617ab8fccbfd054983e1927255"
+        tag: "2.16.0@sha256:43dfd4f8bf7f2f9d54a7aae750ef688523cf97fc979fd9a48d18fff5371c43e7"
   postRenderers:
     - kustomize:
         patches:
