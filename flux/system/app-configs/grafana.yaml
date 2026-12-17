@@ -98,7 +98,7 @@ spec:
       image:
         registry: quay.io
         repository: kiwigrid/k8s-sidecar
-        tag: "2.16.0@sha256:43dfd4f8bf7f2f9d54a7aae750ef688523cf97fc979fd9a48d18fff5371c43e7"
+        tag: "2.18.0@sha256:50fd64ea92f7b1091c221f5185db7566ef27e39e63277ff14cec5c1bed3b41c9"
       securityContext:
         readOnlyRootFilesystem: true
         runAsNonRoot: true
