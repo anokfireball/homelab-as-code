@@ -33,7 +33,7 @@ spec:
           seed:
             image:
               repository: ghcr.io/rss-bridge/rss-bridge
-              tag: latest@sha256:858d4fd051ce7d4a4d35f9810f2de34f8930eb802bcbbd79bc6983bfe7c06b7b
+              tag: latest@sha256:2da6ff507d25b2caf545de40ec4e855573401a4179ec81998a4a314b777b6c5c
             command: ["sh", "-c", "chown -R 0:0 /seed-app /seed-run && cp -R /app/. /seed-app/ && cp -R /run/. /seed-run/ && chown -R 33:33 /seed-app/cache"]
             securityContext:
               allowPrivilegeEscalation: false
@@ -53,7 +53,7 @@ spec:
                 add: ["CHOWN", "SETUID", "SETGID"]
             image:
               repository: ghcr.io/rss-bridge/rss-bridge
-              tag: latest@sha256:858d4fd051ce7d4a4d35f9810f2de34f8930eb802bcbbd79bc6983bfe7c06b7b
+              tag: latest@sha256:2da6ff507d25b2caf545de40ec4e855573401a4179ec81998a4a314b777b6c5c
             probes:
               liveness:
                 enabled: true
