@@ -17,7 +17,7 @@ spec:
     image:
       registry: ghcr.io
       repository: stirling-tools/stirling-pdf
-      tag: 3.6.1-fat@sha256:851ecb7393a36d48d58664ba85cbfd1dcbd99d01f7313b598c17741f24990071
+      tag: 3.6.2-fat@sha256:5d3febbf1815231e46be42230723b68013cc4d95c7862aece6d686ecc1380704
     # https://docs.stirlingpdf.com/Configuration/
     envs:
       - name: SYSTEM_DEFAULTLOCALE
