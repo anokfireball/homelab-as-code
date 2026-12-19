@@ -241,6 +241,18 @@
       "groupName": "n8n"
     },
     {
+      "description": "Group the cert-manager chart and its component images.",
+      "matchPackageNames": [
+        "cert-manager",
+        "quay.io/jetstack/cert-manager-controller",
+        "quay.io/jetstack/cert-manager-webhook",
+        "quay.io/jetstack/cert-manager-cainjector",
+        "quay.io/jetstack/cert-manager-acmesolver",
+        "quay.io/jetstack/cert-manager-startupapicheck"
+      ],
+      "groupName": "cert-manager"
+    },
+    {
       "description": "One PR per minor release, for components that upgrade one minor at a time.",
       "matchPackageNames": [
         "kubernetes/kubernetes",
