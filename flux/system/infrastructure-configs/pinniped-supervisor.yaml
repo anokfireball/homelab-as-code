@@ -2462,10 +2462,6 @@ spec:
   secretName: pinniped-supervisor-default-tls-certificate
   dnsNames:
   - pinniped.${SERVICE_DOMAIN}
-  privateKey:
-    algorithm: RSA
-    size: 4096
-    rotationPolicy: Always
   issuerRef:
     name: letsencrypt
     kind: ClusterIssuer

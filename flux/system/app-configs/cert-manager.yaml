@@ -19,7 +19,7 @@ spec:
             spec: Object.spec{
               privateKey: Object.spec.privateKey{
                 algorithm: object.spec.?privateKey.?algorithm.orValue('ECDSA'),
-                size: object.spec.?privateKey.?size.orValue(256),
+                size: object.spec.?privateKey.?size.orValue(384),
                 rotationPolicy: object.spec.?privateKey.?rotationPolicy.orValue('Always')
               }
             }

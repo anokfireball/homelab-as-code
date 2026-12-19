@@ -12,6 +12,12 @@ spec:
       name: letsencrypt
     solvers:
       - dns01:
+          # The internal split-horizon resolver matches the zone-wide
+          # *.${SERVICE_DOMAIN} wildcard for _acme-challenge names, hiding
+          # the TXT records Cloudflare returns publicly.
+          nameservers:
+            - 1.1.1.1:53
+            - 8.8.8.8:53
           cloudflare:
             email: cloudflare@${SERVICE_DOMAIN}
             apiTokenSecretRef:
