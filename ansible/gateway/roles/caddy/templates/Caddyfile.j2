@@ -25,6 +25,7 @@
 
 (https_dns) {
     tls {
+        key_type p384
         issuer acme {
             dns cloudflare {file.{{ caddy_credentials_dir }}/cloudflare_api_token}
             resolvers 1.1.1.1
@@ -50,6 +51,7 @@
 
 (https_ip) {
     tls {
+        key_type p384
         issuer acme {
             profile shortlived
             disable_tlsalpn_challenge
