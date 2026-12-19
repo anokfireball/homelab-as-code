@@ -117,7 +117,7 @@ spec:
         patch:
           image:
             # renovate: datasource=docker depName=ghcr.io/jkroepke/kube-webhook-certgen
-            tag: 1.11.2@sha256:37829ee2ea964422ab07eaac6b33d81245918173e69f0db9396724f48895672d
+            tag: 1.11.3@sha256:93ac24a189296873a8b30673649ed00da3d014d7009cb88dd817a99f84e45457
           # Pod-level securityContext of both admission Jobs (create secret, patch webhook).
           securityContext:
             seccompProfile:
