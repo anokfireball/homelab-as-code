@@ -253,9 +253,20 @@
       "groupName": "cert-manager"
     },
     {
+      "description": "Group the authentik chart with its server image.",
+      "matchPackageNames": ["authentik", "ghcr.io/goauthentik/server"],
+      "groupName": "authentik"
+    },
+    {
+      "description": "Group the Kubernetes release with the kubectl image used by the CRD upgrade job.",
+      "matchPackageNames": ["kubernetes/kubernetes", "registry.k8s.io/kubectl"],
+      "groupName": "kubernetes"
+    },
+    {
       "description": "One PR per minor release, for components that upgrade one minor at a time.",
       "matchPackageNames": [
         "kubernetes/kubernetes",
+        "registry.k8s.io/kubectl",
         "containerd.io",
         "longhorn",
         "docker.io/longhornio/longhorn-ui",
@@ -622,11 +633,14 @@
     },
     {
       "customType": "regex",
+      // depName matches the flux manager's GitRepository dep, so both land in
+      // one PR.
       "description": "k8up release the CRDs come from.",
       "managerFilePatterns": ["/flux/repositories/k8up-io.yaml/"],
       "matchStrings": ["tag: k8up-(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "datasourceTemplate": "github-releases",
       "packageNameTemplate": "k8up-io/k8up",
+      "depNameTemplate": "k8up",
       "versioningTemplate": "semver",
       "extractVersionTemplate": "^k8up-(?<version>\\d+\\.\\d+\\.\\d+)$"
     },
