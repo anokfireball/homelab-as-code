@@ -48,6 +48,77 @@ spec:
     size: 4Gi
     storageClass: cluster-replicated
 ---
+# PostgreSQL 19 + VectorChord 1.5.0 for Immich. Version-free name so a future
+# major upgrade can pg_upgrade in place; matches the immich-postgres-user secret.
+# Bootstrapped by logical import from immich-postgresql: CNPG's pg_upgrade needs
+# the same OS distro across majors (bookworm -> trixie is not possible) and the
+# glibc collation change makes an in-place OS swap unsafe. The old cluster stays
+# as the import source and rollback path until the cutover is verified.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-postgres
+  namespace: default
+spec:
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 19
+  instances: 1
+  # single instance: a PDB cannot protect anything and only blocks node drains
+  enablePDB: false
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+    extensions:
+      # Image-volume extension (CNPG 1.31, Kubernetes ImageVolume): the standard
+      # operand image ships pgvector and the contrib extensions, this supplies
+      # vchord; CNPG adds its lib and share directories to the search paths.
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f
+  managed:
+    services:
+      disabledDefaultServices: ["ro", "r"]
+    roles:
+      - name: stashbackup
+        passwordSecret:
+          name: postgres-backup-user
+        login: true
+        superuser: false
+        inRoles:
+          - pg_read_all_data
+      - name: immich
+        superuser: true
+        login: true
+        passwordSecret:
+          name: immich-postgres-user
+  externalClusters:
+    - name: immich-postgresql
+      connectionParameters:
+        host: immich-postgresql-rw
+        user: immich
+        dbname: immich
+      password:
+        name: immich-postgres-user
+        key: password
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      secret:
+        name: immich-postgres-user
+      import:
+        type: microservice
+        databases:
+          - immich
+        source:
+          externalCluster: immich-postgresql
+  storage:
+    size: 4Gi
+    storageClass: cluster-replicated
+---
 apiVersion: k8up.io/v1
 kind: PreBackupPod
 metadata:
@@ -73,13 +144,14 @@ spec:
           type: RuntimeDefault
       containers:
         - name: immich-database-backup
-          image: ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie@sha256:710cad96fcad1be7e3906d4a151a253b6ffe11ec987171067ec8699351b8fb75
+          # pg_dumpall must not be older than the server: a v16 client cannot dump v19.
+          image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:3cf030e4f55fe5cc8f1ca8b8cd8ae0de8f6a3e532500a6d6e4c13131e99f559c
           command:
             - "sleep"
             - "infinity"
           env:
             - name: POSTGRES_HOST
-              value: immich-postgresql-rw
+              value: immich-postgres-rw
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
@@ -330,7 +402,7 @@ spec:
               repository: ghcr.io/immich-app/immich-server
               tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
             env:
-              DB_HOSTNAME: immich-postgresql-rw
+              DB_HOSTNAME: immich-postgres-rw
               DB_USERNAME: immich
               DB_DATABASE_NAME: immich
               DB_PASSWORD:
@@ -368,7 +440,7 @@ spec:
                       topologyKey: kubernetes.io/hostname
                       labelSelector:
                         matchLabels:
-                          cnpg.io/cluster: immich-postgresql
+                          cnpg.io/cluster: immich-postgres
                           role: primary
             hostUsers: false
             securityContext:
@@ -442,7 +514,7 @@ spec:
                       topologyKey: kubernetes.io/hostname
                       labelSelector:
                         matchLabels:
-                          cnpg.io/cluster: immich-postgresql
+                          cnpg.io/cluster: immich-postgres
                           role: primary
                   - weight: 100
                     podAffinityTerm:

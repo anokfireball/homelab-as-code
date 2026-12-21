@@ -356,26 +356,6 @@ spec:
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
-  name: audit-image-signature-cloudnative-pg-default-immich-database-backup
-  namespace: kyverno-system
-spec:
-  policyRefs:
-    - name: audit-image-signature-cloudnative-pg
-      kind: ImageValidatingPolicy
-  matchConditions:
-    - name: immich-database-prebackup
-      expression: >-
-        object.metadata.namespace == 'default' &&
-        object.spec.containers.exists(c, c.name == 'immich-database-backup' &&
-        c.image == 'ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie@sha256:710cad96fcad1be7e3906d4a151a253b6ffe11ec987171067ec8699351b8fb75')
-  properties:
-    reason: >-
-      No cosign signature exists for this digest, and Kyverno CLI v1.19.2 fails the policy for it, while the same policy
-      passes for the bitwarden CNPG 15.19 digest; scoped to the immich PreBackupPod container only.
----
-apiVersion: policies.kyverno.io/v1
-kind: PolicyException
-metadata:
   name: audit-readonly-root-filesystem-longhorn-system-longhorn-pre-upgrade
   namespace: kyverno-system
 spec:
