@@ -367,7 +367,7 @@ spec:
       expression: >-
         object.metadata.namespace == 'default' &&
         object.spec.containers.exists(c, c.name == 'immich-database-backup' &&
-        c.image == 'ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie@sha256:8f9afdc182f397d757f1c5383be112915ae9a2186f7387acf5bb3fe6d5f7ad3f')
+        c.image == 'ghcr.io/cloudnative-pg/postgresql:16.16-standard-trixie@sha256:710cad96fcad1be7e3906d4a151a253b6ffe11ec987171067ec8699351b8fb75')
   properties:
     reason: >-
       No cosign signature exists for this digest, and Kyverno CLI v1.19.2 fails the policy for it, while the same policy
