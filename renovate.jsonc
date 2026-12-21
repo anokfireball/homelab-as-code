@@ -258,6 +258,20 @@
       "groupName": "authentik"
     },
     {
+      // Immich majors ship with a chart release that adapts the values (v4:
+      // the ML URL env rename), so the chart and both image pins land in one
+      // PR. separateMajorMinor is off because an image major arrives as a 0.x
+      // chart minor and would otherwise split into two branches again.
+      "description": "Group the immich chart with its server and machine-learning images.",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-charts/immich",
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
+      "groupName": "immich",
+      "separateMajorMinor": false
+    },
+    {
       "description": "Group the Kubernetes release with the kubectl image used by the CRD upgrade job.",
       "matchPackageNames": ["kubernetes/kubernetes", "registry.k8s.io/kubectl"],
       "groupName": "kubernetes"
