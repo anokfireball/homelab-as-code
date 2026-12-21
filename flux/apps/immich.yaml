@@ -449,8 +449,8 @@ spec:
       controllers:
         main:
           pod:
-            # The cache is a latency dependency of the server; keep it on the database
-            # node so the server's two anchors are the same node.
+            # The job queues live here and every server replica polls them constantly;
+            # follow the server, which prefers worker1.
             affinity:
               podAffinity:
                 preferredDuringSchedulingIgnoredDuringExecution:
@@ -459,8 +459,8 @@ spec:
                       topologyKey: kubernetes.io/hostname
                       labelSelector:
                         matchLabels:
-                          cnpg.io/cluster: immich-postgres
-                          role: primary
+                          app.kubernetes.io/name: server
+                          app.kubernetes.io/instance: immich
             hostUsers: false
             securityContext:
               runAsNonRoot: true
@@ -518,10 +518,15 @@ spec:
                 IMMICH_CONFIG_JOB_LIBRARY_CONCURRENCY: "12"
                 IMMICH_CONFIG_JOB_SIDECAR_CONCURRENCY: "12"
                 IMMICH_CONFIG_JOB_METADATA_EXTRACTION_CONCURRENCY: "12"
+                # Per replica: each server pod runs its own job workers. Sized for worker1
+                # (20 threads, shared with ML); a second HPA replica on a 4-thread worker
+                # runs the same counts slower. Smart search and OCR mostly wait on ML.
                 IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: "16"
-                IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: "6"
+                IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: "8"
+                IMMICH_CONFIG_JOB_OCR_CONCURRENCY: "4"
+                # x265 already spreads one encode across all cores
                 IMMICH_CONFIG_JOB_VIDEO_CONVERSION_CONCURRENCY: "2"
-                IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "6"
+                IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "8"
                 IMMICH_CONFIG_FFMPEG_CRF: "28"
                 IMMICH_CONFIG_FFMPEG_PRESET: "medium"
                 IMMICH_CONFIG_FFMPEG_TARGET_AUDIO_CODEC: "opus"
@@ -555,26 +560,28 @@ spec:
                 capabilities:
                   drop: ["ALL"]
           pod:
-            # Request latency here is database and cache round-trips: metadata reads,
-            # thumbnails, search. Follow the CNPG primary, then prefer the node that
-            # also runs this stack's valkey so both anchors converge on one node.
+            # Thumbnails, previews and transcodes are CPU-bound: prefer worker1 (20 threads
+            # against worker2/3's 4). Replicas must not share a node: each runs its own job
+            # workers, so a second replica on the same node only oversubscribes it.
+            # pod-template-hash scopes the rule to one ReplicaSet, so a rollout's new pod
+            # can still replace the old one on worker1.
             affinity:
-              podAffinity:
+              nodeAffinity:
                 preferredDuringSchedulingIgnoredDuringExecution:
                   - weight: 100
-                    podAffinityTerm:
-                      topologyKey: kubernetes.io/hostname
-                      labelSelector:
-                        matchLabels:
-                          cnpg.io/cluster: immich-postgres
-                          role: primary
-                  - weight: 100
-                    podAffinityTerm:
-                      topologyKey: kubernetes.io/hostname
-                      labelSelector:
-                        matchLabels:
-                          app.kubernetes.io/name: valkey
-                          app.kubernetes.io/instance: immich
+                    preference:
+                      matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: In
+                          values: ["worker1"]
+              podAntiAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                  - topologyKey: kubernetes.io/hostname
+                    matchLabelKeys: [pod-template-hash]
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: server
+                        app.kubernetes.io/instance: immich
             securityContext:
               seccompProfile:
                 type: RuntimeDefault
@@ -609,6 +616,8 @@ spec:
             # Inference is CPU-bound (ONNX Runtime sizes its thread pool from the cores it
             # sees); worker1 has 20 threads against worker2/3's 4. Preferred, not required,
             # so the pod still lands somewhere during a drain or if worker1 loses capacity.
+            # Replicas must not share a node: a second one there would duplicate the loaded
+            # models and split the same cores.
             affinity:
               nodeAffinity:
                 preferredDuringSchedulingIgnoredDuringExecution:
@@ -618,6 +627,14 @@ spec:
                         - key: kubernetes.io/hostname
                           operator: In
                           values: ["worker1"]
+              podAntiAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                  - topologyKey: kubernetes.io/hostname
+                    matchLabelKeys: [pod-template-hash]
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: machine-learning
+                        app.kubernetes.io/instance: immich
             securityContext:
               seccompProfile:
                 type: RuntimeDefault
