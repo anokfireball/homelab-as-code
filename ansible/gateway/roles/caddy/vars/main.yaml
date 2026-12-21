@@ -63,8 +63,8 @@ caddy_reverse_proxies:
   - subdomain: immich
     tailnet_node: homelab-immich
     port: 2283
-    # Admin web UI and admin-only API stay LAN-only. The mobile app, shared
-    # links and /api/api-keys (per-user keys) stay open.
+    # Admin web UI, admin-only API, license and FUTO backups stay LAN-only. The
+    # mobile app, shared links and /api/api-keys (per-user keys) stay open.
     blocked_paths:
       - /admin
       - /admin/*
@@ -79,6 +79,9 @@ caddy_reverse_proxies:
       - /api/queues
       - /api/queues/*
       - /api/server/statistics
+      - /api/server/license
+      - /api/futo-backups
+      - /api/futo-backups/*
   - subdomain: n8n
     tailnet_node: homelab-n8n
     port: 5678

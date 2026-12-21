@@ -421,6 +421,39 @@ spec:
         main:
           containers:
             main:
+              # v4 system config via env (env > DB, and an env-set field is locked
+              # in the admin UI); mirrors the admin settings previously only in the DB.
+              env:
+                IMMICH_CONFIG_JOB_LIBRARY_CONCURRENCY: "12"
+                IMMICH_CONFIG_JOB_SIDECAR_CONCURRENCY: "12"
+                IMMICH_CONFIG_JOB_METADATA_EXTRACTION_CONCURRENCY: "12"
+                IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: "16"
+                IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: "6"
+                IMMICH_CONFIG_JOB_VIDEO_CONVERSION_CONCURRENCY: "2"
+                IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "6"
+                IMMICH_CONFIG_FFMPEG_CRF: "28"
+                IMMICH_CONFIG_FFMPEG_PRESET: "medium"
+                IMMICH_CONFIG_FFMPEG_TARGET_AUDIO_CODEC: "opus"
+                IMMICH_CONFIG_FFMPEG_TARGET_RESOLUTION: "original"
+                IMMICH_CONFIG_FFMPEG_TARGET_VIDEO_CODEC: "hevc"
+                IMMICH_CONFIG_FFMPEG_ACCEPTED_VIDEO_CODECS: "hevc,h264"
+                IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: "https://immich.${SERVICE_DOMAIN}"
+                # PP-OCRv6_medium is upstream's successor to PP-OCRv5_server (higher
+                # accuracy, multilingual). SigLIP2 B/16 stays within ~3 German recall
+                # points of the larger SigLIP2 variants at ~1/10 of their CPU cost.
+                IMMICH_CONFIG_MACHINE_LEARNING_OCR_MODEL_NAME: "PP-OCRv6_medium"
+                IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME: "ViT-B-16-SigLIP2__webli"
+                IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: "false"
+                IMMICH_CONFIG_STORAGE_TEMPLATE_ENABLED: "true"
+                # The chart runs env values through Helm tpl; the Go raw string keeps
+                # Immich's own {{...}} placeholders literal.
+                IMMICH_CONFIG_STORAGE_TEMPLATE_TEMPLATE: '{{ `{{y}}/{{MM}}/{{yy}}-{{MM}}-{{dd}} {{HH}}-{{mm}}-{{ss}} {{filename}}` }}'
+                # bind passkeys to the single public origin; must be an https URL
+                IMMICH_CONFIG_PASSKEY_DOMAIN: "https://immich.${SERVICE_DOMAIN}"
+                # HDR previews: v4 writes HDR only for JPEG/JXL targets (WebP is always
+                # SDR). JPEG, because JXL does not render in Firefox or Chrome. Grid
+                # thumbnails stay WebP (SDR, smaller); fullsize stays disabled.
+                IMMICH_CONFIG_IMAGE_PREVIEW_FORMAT: "jpeg"
               resources:
                 requests:
                   cpu: 50m
