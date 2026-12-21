@@ -449,8 +449,8 @@ spec:
       controllers:
         main:
           pod:
-            # The cache is a latency dependency of the server; keep it on the database
-            # node so the server's two anchors are the same node.
+            # The job queues live here and the server polls them constantly; follow the
+            # server, which the iGPU request pins to worker1.
             affinity:
               podAffinity:
                 preferredDuringSchedulingIgnoredDuringExecution:
@@ -459,8 +459,8 @@ spec:
                       topologyKey: kubernetes.io/hostname
                       labelSelector:
                         matchLabels:
-                          cnpg.io/cluster: immich-postgres
-                          role: primary
+                          app.kubernetes.io/name: server
+                          app.kubernetes.io/instance: immich
             hostUsers: false
             securityContext:
               runAsNonRoot: true
@@ -520,14 +520,18 @@ spec:
                 IMMICH_CONFIG_JOB_METADATA_EXTRACTION_CONCURRENCY: "12"
                 IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: "16"
                 IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: "6"
+                # video conversion runs on the shared iGPU (QSV), which Jellyfin also uses
                 IMMICH_CONFIG_JOB_VIDEO_CONVERSION_CONCURRENCY: "2"
-                IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "6"
+                IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: "8"
+                IMMICH_CONFIG_JOB_OCR_CONCURRENCY: "3"
                 IMMICH_CONFIG_FFMPEG_CRF: "28"
                 IMMICH_CONFIG_FFMPEG_PRESET: "medium"
                 IMMICH_CONFIG_FFMPEG_TARGET_AUDIO_CODEC: "opus"
                 IMMICH_CONFIG_FFMPEG_TARGET_RESOLUTION: "original"
                 IMMICH_CONFIG_FFMPEG_TARGET_VIDEO_CODEC: "hevc"
                 IMMICH_CONFIG_FFMPEG_ACCEPTED_VIDEO_CODECS: "hevc,h264"
+                # Intel QSV on worker1's UHD 770 (HEVC encode); hardware decode is on by default
+                IMMICH_CONFIG_FFMPEG_ACCEL: "qsv"
                 IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: "https://immich.${SERVICE_DOMAIN}"
                 # PP-OCRv6_medium is upstream's successor to PP-OCRv5_server (higher
                 # accuracy, multilingual). SigLIP2 B/16 stays within ~3 German recall
@@ -549,32 +553,17 @@ spec:
                 requests:
                   cpu: 50m
                   memory: 350Mi
+                limits:
+                  # injects /dev/dri/renderD128 (root:render 0660; the server runs as root) and pins
+                  # the pod to worker1, the only node with the iGPU; shared with Jellyfin
+                  # (intel-gpu-plugin -shared-dev-num=3 leaves a slot for the rollout surge pod)
+                  gpu.intel.com/i915: 1
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
           pod:
-            # Request latency here is database and cache round-trips: metadata reads,
-            # thumbnails, search. Follow the CNPG primary, then prefer the node that
-            # also runs this stack's valkey so both anchors converge on one node.
-            affinity:
-              podAffinity:
-                preferredDuringSchedulingIgnoredDuringExecution:
-                  - weight: 100
-                    podAffinityTerm:
-                      topologyKey: kubernetes.io/hostname
-                      labelSelector:
-                        matchLabels:
-                          cnpg.io/cluster: immich-postgres
-                          role: primary
-                  - weight: 100
-                    podAffinityTerm:
-                      topologyKey: kubernetes.io/hostname
-                      labelSelector:
-                        matchLabels:
-                          app.kubernetes.io/name: valkey
-                          app.kubernetes.io/instance: immich
             securityContext:
               seccompProfile:
                 type: RuntimeDefault
@@ -636,58 +625,6 @@ spec:
           type: emptyDir
           globalMounts:
             - path: /root/.cache
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: immich-server
-  namespace: default
-spec:
-  minReplicas: 1
-  maxReplicas: 2
-  behavior:
-    scaleUp:
-      stabilizationWindowSeconds: 300
-    scaleDown:
-      stabilizationWindowSeconds: 300
-  metrics:
-    - resource:
-        name: cpu
-        target:
-          averageUtilization: 50
-          type: Utilization
-      type: Resource
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    # should really only be done for the microservices
-    # needs https://github.com/immich-app/immich-charts/issues/94
-    name: immich-server
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: immich-machine-learning
-  namespace: default
-spec:
-  minReplicas: 1
-  maxReplicas: 2
-  behavior:
-    scaleUp:
-      stabilizationWindowSeconds: 300
-    scaleDown:
-      stabilizationWindowSeconds: 300
-  metrics:
-    - resource:
-        name: cpu
-        target:
-          averageUtilization: 50
-          type: Utilization
-      type: Resource
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: immich-machine-learning
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease

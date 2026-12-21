@@ -36,7 +36,9 @@ spec:
           # exposes gpu.intel.com/i915; requesting it injects /dev/dri/renderD128,
           # which a hostPath mount alone cannot do (the device cgroup still denies it)
           args:
-            - -shared-dev-num=1
+            # worker1's iGPU consumers: Jellyfin (Recreate) and immich-server (QSV), plus one
+            # spare slot for the immich-server RollingUpdate surge pod
+            - -shared-dev-num=3
           securityContext:
             seLinuxOptions:
               type: "container_device_plugin_t"
