@@ -119,6 +119,24 @@ spec:
     size: 4Gi
     storageClass: cluster-replicated
 ---
+# CNPG 1.31 revokes CONNECT from PUBLIC on the databases it creates (postgres,
+# template1, the app database). The backup role gets CONNECT on the immich
+# database here; postgres and template1 are reserved for Database resources,
+# so the dump skips them (CNPG keeps them empty).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: immich-postgres-immich
+  namespace: default
+spec:
+  name: immich
+  owner: immich
+  cluster:
+    name: immich-postgres
+  permissions:
+    connect:
+      - name: stashbackup
+---
 apiVersion: k8up.io/v1
 kind: PreBackupPod
 metadata:
@@ -130,7 +148,8 @@ metadata:
     k8up.io/backup: "true"
 spec:
   # Hold the dump until restic reads stdin; pending output kills the exec stream.
-  backupCommand: sh -c 'sleep 60 && PGHOST="$POSTGRES_HOST" PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall --clean'
+  # -l immich: postgres and template1 do not grant the backup role CONNECT (see Database immich-postgres-immich).
+  backupCommand: sh -c 'sleep 60 && PGHOST="$POSTGRES_HOST" PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall --clean -l immich --exclude-database=postgres --exclude-database=template1'
   pod:
     spec:
       # Hardening (D2, D3, D7, D8): no NFS or hostPath volume, so a user namespace; uid 26 is the image USER (E4); default SA is unbound (E5)
