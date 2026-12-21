@@ -537,17 +537,6 @@
     },
     {
       "customType": "regex",
-      "description": "VectorChord image in the immich CNPG image catalog.",
-      "managerFilePatterns": ["/flux/apps/vectorchord-catalog.yaml/"],
-      "matchStrings": ["image: ghcr\\.io/tensorchord/cloudnative-vectorchord:(?<currentValue>\\d+\\.?\\d*-\\d+\\.\\d+\\.\\d+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"],
-      "datasourceTemplate": "docker",
-      "packageNameTemplate": "tensorchord/cloudnative-vectorchord",
-      "registryUrlTemplate": "https://ghcr.io",
-      "versioningTemplate": "regex:^16(?:\\.\\d+)?-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "autoReplaceStringTemplate": "image: ghcr.io/tensorchord/cloudnative-vectorchord:{{newValue}}{{#if newDigest}}@{{newDigest}}{{/if}}"
-    },
-    {
-      "customType": "regex",
       // pgMajor pins lookups to the PostgreSQL major in the file; the image is
       // built per major and a major bump is a Cluster migration, not a tag bump.
       "description": "VectorChord image-volume extension for the immich CNPG cluster.",
