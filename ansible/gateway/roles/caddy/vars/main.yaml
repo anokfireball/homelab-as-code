@@ -5,7 +5,7 @@ caddy_version: v2.11.9
 # renovate: datasource=github-tags depName=caddy-dns/cloudflare extractVersion=^(?<version>v\d+\.\d+\.\d+)$
 caddy_cloudflare_version: v0.2.4
 # renovate: datasource=github-tags depName=hslatman/caddy-crowdsec-bouncer extractVersion=^(?<version>v\d+\.\d+\.\d+)$
-caddy_crowdsec_bouncer_version: v0.15.1
+caddy_crowdsec_bouncer_version: v0.15.2
 
 # Credentials (DNS provider API tokens, CrowdSec bouncer key) are passed to
 # Caddy via systemd LoadCredential= so they never land in the world-readable
