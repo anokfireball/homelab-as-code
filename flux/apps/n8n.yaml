@@ -49,7 +49,7 @@ spec:
   chart:
     spec:
       chart: n8n
-      version: 25.5.4
+      version: 25.6.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -57,11 +57,11 @@ spec:
   values:
     image:
       repository: ghcr.io/n8n-io/n8n
-      tag: "3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c"
+      tag: "3.8.0@sha256:5817a5cd561e7b49ccbb706e6cbc900b3dc61803a525d33cfff6b180e2d81609"
       pullPolicy: IfNotPresent
     runnersImage:
       repository: n8nio/runners
-      tag: "3.7.4@sha256:a77de73df46ee329a28f91cc59b6955e885a0b157314b98cb8ee17ea4df04137"
+      tag: "3.8.0@sha256:f271916a5da4af6ca75b0fdd18bfb35ec5054b629302af934150339f5e4edc03"
       pullPolicy: IfNotPresent
     service:
       main:
