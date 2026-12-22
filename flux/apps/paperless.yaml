@@ -193,7 +193,7 @@ spec:
     fullnameOverride: paperless-ngx-redis-master
     image:
       # renovate: datasource=docker depName=docker.io/valkey/valkey
-      tag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+      tag: 9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
     # Celery broker. AOF on a small PVC, so queued tasks survive a pod restart
     # instead of dying with an emptyDir.
     persistence:
