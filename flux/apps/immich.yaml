@@ -481,6 +481,11 @@ spec:
                 # SDR). JPEG, because JXL does not render in Firefox or Chrome. Grid
                 # thumbnails stay WebP (SDR, smaller); fullsize stays disabled.
                 IMMICH_CONFIG_IMAGE_PREVIEW_FORMAT: "jpeg"
+                # Container runs in UTC otherwise; photos without a timezone in their metadata
+                # and the log timestamps follow TZ (same as the other apps here).
+                TZ: "Europe/Berlin"
+                # Admin already exists; this also disables /admin/database-backups/start-restore.
+                IMMICH_ALLOW_SETUP: "false"
               resources:
                 requests:
                   cpu: 50m
@@ -534,6 +539,10 @@ spec:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
                 tag: v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
+              env:
+                # Load the search model at startup so the first search after a restart does not
+                # wait for it; must match IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME above.
+                MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: "ViT-B-16-SigLIP2__webli"
               resources:
                 requests:
                   cpu: 50m
