@@ -1,59 +1,5 @@
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: immich-postgresql
-  namespace: default
-spec:
-  # https://github.com/immich-app/immich-charts/issues/149
-  # https://github.com/immich-app/immich/discussions/14280
-  imageCatalogRef:
-    apiGroup: postgresql.cnpg.io
-    kind: ImageCatalog
-    name: vectorchord
-    major: 16
-  instances: 1
-  # single instance: a PDB cannot protect anything and only blocks node drains
-  enablePDB: false
-  postgresql:
-    shared_preload_libraries:
-      - "vchord.so"
-  managed:
-    services:
-      disabledDefaultServices: ["ro", "r"]
-    roles:
-      - name: stashbackup
-        passwordSecret:
-          name: postgres-backup-user
-        login: true
-        superuser: false
-        inRoles:
-          - pg_read_all_data
-      - name: immich
-        superuser: true
-        login: true
-        passwordSecret:
-          name: immich-postgres-user
-  bootstrap:
-    initdb:
-      database: immich
-      owner: immich
-      secret:
-        name: immich-postgres-user
-      postInitSQL:
-        - CREATE EXTENSION IF NOT EXISTS "vector";
-        - CREATE EXTENSION IF NOT EXISTS "vchord";
-        - CREATE EXTENSION IF NOT EXISTS "cube" CASCADE;
-        - CREATE EXTENSION IF NOT EXISTS "earthdistance" CASCADE;
-  storage:
-    size: 4Gi
-    storageClass: cluster-replicated
----
-# PostgreSQL 19 + VectorChord 1.5.0 for Immich. Version-free name so a future
+# PostgreSQL 19 + VectorChord 1.5.0 for Immich. Version-free name so a later
 # major upgrade can pg_upgrade in place; matches the immich-postgres-user secret.
-# Bootstrapped by logical import from immich-postgresql: CNPG's pg_upgrade needs
-# the same OS distro across majors (bookworm -> trixie is not possible) and the
-# glibc collation change makes an in-place OS swap unsafe. The old cluster stays
-# as the import source and rollback path until the cutover is verified.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -94,27 +40,12 @@ spec:
         login: true
         passwordSecret:
           name: immich-postgres-user
-  externalClusters:
-    - name: immich-postgresql
-      connectionParameters:
-        host: immich-postgresql-rw
-        user: immich
-        dbname: immich
-      password:
-        name: immich-postgres-user
-        key: password
   bootstrap:
     initdb:
       database: immich
       owner: immich
       secret:
         name: immich-postgres-user
-      import:
-        type: microservice
-        databases:
-          - immich
-        source:
-          externalCluster: immich-postgresql
   storage:
     size: 4Gi
     storageClass: cluster-replicated

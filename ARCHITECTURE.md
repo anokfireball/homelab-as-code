@@ -477,7 +477,6 @@ spec:
 |-----|-----------|--------|
 | Immich | Standard `ghcr.io/cloudnative-pg/postgresql` image (major 19) plus the `ghcr.io/pgsty/cnpg/vchord` image-volume extension | Requires `pgvector` and `vchord` for ML similarity search; the standard image ships `pgvector`, the extension image supplies `vchord` |
 | Immich | Cluster named `immich-postgres` (no `-postgresql` suffix) | Version-free name so a later major can `pg_upgrade` in place; matches the `immich-postgres-user` secret |
-| Immich | Imported from the old PG 16 `immich-postgresql` cluster with logical import | CNPG `pg_upgrade` needs the same OS distro across majors (bookworm to trixie is not allowed) and the glibc collation change makes an in-place OS swap unsafe |
 | Immich | `superuser: true` on the app role | Required by immich migrations |
 
 ### Database pattern: MongoDB Community Operator
