@@ -17,7 +17,7 @@ spec:
     image:
       registry: ghcr.io
       repository: renovatebot/renovate
-      tag: 45.49.3@sha256:cb475323d907789cc149f251593f6dc3ef8c78f472014efbdd8592d637b11994
+      tag: 45.49.5@sha256:cd9a8a3b2861a6688f5928a51aa738db8c176af8b16143d30d5c4b35b4b79c20
     cronjob:
       schedule: "51 0/6 * * *"
       annotations:
