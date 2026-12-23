@@ -130,7 +130,7 @@ spec:
           main:
             image:
               repository: ghcr.io/linuxserver/unifi-network-application
-              tag: 10.6.109@sha256:6894641535ce0f052802fa9090789601148f1854fc9a147d88fd7018960f1fc2
+              tag: 10.6.109@sha256:21db65868209269be91392b8a7267a4d868c8dbfac7e46cb64f1a02afdddb385
             env:
               TZ: Europe/Berlin
               MONGO_HOST: unifi-mongodb-svc
