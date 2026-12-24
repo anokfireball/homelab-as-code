@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: longhorn
-      version: 1.13.0
+      version: 1.13.1
       sourceRef:
         kind: HelmRepository
         name: longhorn
@@ -29,28 +29,28 @@ spec:
           registry: docker.io
           repository: longhornio/longhorn-ui
           # renovate: datasource=docker depName=docker.io/longhornio/longhorn-ui
-          tag: v1.13.0@sha256:f22fb0254ae50195c1635ce428dfae26375956b3d7bd39640fae8fe33a236023
+          tag: v1.13.1@sha256:9fd7f90c9fbd2720b7ca8787833a10199271edae51b2cb4c8efd8e45daa87c97
       csi:
         attacher:
           registry: docker.io
           repository: longhornio/csi-attacher
           # renovate: datasource=docker depName=docker.io/longhornio/csi-attacher
-          tag: v4.13.0@sha256:fef34c2d823b78da7d6c29fdf0f80d236293b0ac06944d14e8c366add880a4c8
+          tag: v4.13.1-20261210@sha256:636220028d0d9237af3e81d1d19d3ca2b2def1563b0619ade4f80437403a72c7
         provisioner:
           registry: docker.io
           repository: longhornio/csi-provisioner
           # renovate: datasource=docker depName=docker.io/longhornio/csi-provisioner
-          tag: v6.3.0@sha256:2d2694540109d2e8887f62a0bc711aca8d3033e52dddf1c39bb5c65600d9c5af
+          tag: v6.4.1-20261210@sha256:b31cce2b41b8871bb3f59a64d69a508b4f51ac5792a810842cb80e004b5bf558
         resizer:
           registry: docker.io
           repository: longhornio/csi-resizer
           # renovate: datasource=docker depName=docker.io/longhornio/csi-resizer
-          tag: v2.2.1@sha256:63d0aef25114d4a682b25afa6d9623a3cfcc19aca910269124408476bbe2c6fd
+          tag: v2.3.1-20261210@sha256:92fdd70b7a1dd0abec56e60a484a1a3de0aaef4e8360bd516d8366596202a746
         snapshotter:
           registry: docker.io
           repository: longhornio/csi-snapshotter
           # renovate: datasource=docker depName=docker.io/longhornio/csi-snapshotter
-          tag: v8.6.0@sha256:2bca9ac55170efa61dc50e5cc8d9550373db2e3e5161d82d3fdaac5c25150360
+          tag: v8.7.1-20261210@sha256:97b8c8e099ae4609a0ba678c9237ac0a7b892431ef4417041966be0b71e05bb3
     persistence:
       defaultFsType: "xfs"
       recurringJobSelector:
@@ -130,7 +130,7 @@ spec:
                     initContainers:
                       - name: wait-longhorn-manager
                         # renovate: datasource=docker depName=longhornio/longhorn-manager
-                        image: docker.io/longhornio/longhorn-manager:v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0
+                        image: docker.io/longhornio/longhorn-manager:v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9
                         securityContext:
                           allowPrivilegeEscalation: false
                           readOnlyRootFilesystem: true
@@ -139,7 +139,7 @@ spec:
                     containers:
                       - name: longhorn-driver-deployer
                         # renovate: datasource=docker depName=longhornio/longhorn-manager
-                        image: docker.io/longhornio/longhorn-manager:v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0
+                        image: docker.io/longhornio/longhorn-manager:v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9
                         securityContext:
                           allowPrivilegeEscalation: false
                           readOnlyRootFilesystem: true
@@ -170,7 +170,7 @@ spec:
                     containers:
                       - name: longhorn-post-upgrade
                         # renovate: datasource=docker depName=longhornio/longhorn-manager
-                        image: docker.io/longhornio/longhorn-manager:v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0
+                        image: docker.io/longhornio/longhorn-manager:v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9
                         securityContext:
                           allowPrivilegeEscalation: false
                           readOnlyRootFilesystem: true
@@ -200,7 +200,7 @@ spec:
                     containers:
                       - name: longhorn-uninstall
                         # renovate: datasource=docker depName=longhornio/longhorn-manager
-                        image: docker.io/longhornio/longhorn-manager:v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0
+                        image: docker.io/longhornio/longhorn-manager:v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9
                         securityContext:
                           allowPrivilegeEscalation: false
                           readOnlyRootFilesystem: true
@@ -231,7 +231,7 @@ spec:
                     containers:
                       - name: longhorn-pre-upgrade
                         # renovate: datasource=docker depName=longhornio/longhorn-manager
-                        image: docker.io/longhornio/longhorn-manager:v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0
+                        image: docker.io/longhornio/longhorn-manager:v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicy
