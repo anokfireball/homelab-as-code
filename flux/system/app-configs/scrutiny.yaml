@@ -99,7 +99,7 @@ spec:
           web:
             image:
               repository: ghcr.io/starosdev/scrutiny
-              tag: 1.82.0-web@sha256:2445b78e4f3f815e8d932c14808d46a9d6839f8d2c881570427dca834debaaaa
+              tag: 2.1.0-web@sha256:c1544c22b7fbff00e46de492a3a41895d33024cae47ae88c43453b5f807e6ef9
             env:
               - name: SCRUTINY_WEB_INFLUXDB_HOST
                 value: scrutiny-influxdb-influxdb2
@@ -188,7 +188,7 @@ spec:
           collector:
             image:
               repository: ghcr.io/starosdev/scrutiny
-              tag: 1.82.0-collector@sha256:bc32351d660d1123b0dd118750c3ecbfe93f7962d3f0e24d6a4e60e0c80a04f3
+              tag: 2.1.0-collector@sha256:500b9c60b4ccdd735c24ca536d4195921fbdabb1bf8a6d69c5d1d3f5590919e9
             env:
               - name: COLLECTOR_API_ENDPOINT
                 value: http://scrutiny-web:8080
