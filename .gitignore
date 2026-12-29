@@ -13,5 +13,6 @@ talos/*
 !talos/*.sops.yaml
 !talos/schematic.yaml
 !talos/versions.yaml
+!talos/render.sh
 !talos/patches/
 !talos/nodes/

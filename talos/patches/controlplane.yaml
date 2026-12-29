@@ -1,0 +1,41 @@
+# Identity-only during the mixed cluster; kubeadm apiservers have no EncryptionConfig.
+# Delete+replace because a merge would append providers.
+apiVersion: v1alpha1
+kind: KubeEtcdEncryptionConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeEtcdEncryptionConfig
+config:
+  resources:
+    - resources:
+        - secrets
+      providers:
+        - identity: {}
+---
+# kubeadm has no default PodSecurity admission configuration.
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+$patch: delete
+---
+# Both issuers and audiences during the mixed cluster; the VIP issuer signs first.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+extraArgs:
+  service-account-issuer:
+    - https://192.168.1.210:6443
+    - https://kubernetes.default.svc.cluster.local
+  api-audiences:
+    - https://192.168.1.210:6443
+    - https://kubernetes.default.svc.cluster.local
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+extraArgs:
+  allocate-node-cidrs: "false"
+---
+cluster:
+  etcd:
+    # etcd peers advertise IPv4, matching kubeadm.
+    advertisedSubnets: [192.168.1.0/24]

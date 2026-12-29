@@ -1,0 +1,38 @@
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+# Service network stays /24 until the post-migration widening.
+podSubnets: [172.20.0.0/16, fd08:172:20::/56]
+serviceSubnets: [172.16.0.0/24, fd08:172:16::/112]
+---
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+clusterDNS: [172.16.0.10]
+defaultRuntimeSeccompProfileEnabled: true
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  # /112 matches only the static ULA, not the SLAAC address in the /64.
+  validSubnets: [192.168.1.0/24, fd08:192:168:1::/112]
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  user.max_user_namespaces: "11255"
+  net.ipv6.conf.all.accept_ra: "2"
+---
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: spegel
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: eth0

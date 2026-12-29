@@ -1,0 +1,61 @@
+# e1000e workaround: TSO/GSO off, EEE off and runtime PM on.
+apiVersion: v1alpha1
+kind: EthernetConfig
+name: eth0
+features:
+  tx-tcp-segmentation: false
+  tx-generic-segmentation: false
+---
+# The .link file is written after udev coldplug, so eee-uevent re-triggers the
+# eth0 add event once etcfiles are ready.
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: systemd/network/10-e1000e-eee.link
+mode: 0o644
+contents: |
+  [Match]
+  Driver=e1000e
+
+  [EnergyEfficientEthernet]
+  Enable=false
+---
+apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  class.net.eth0.device.power.control: "on"
+---
+apiVersion: v1alpha1
+kind: UdevRulesConfig
+rules:
+  - 'SUBSYSTEM=="pci", DRIVERS=="e1000e", ATTR{power/control}="on"'
+---
+# Writes "add" to the eth0 uevent file after etcfiles/udev are ready, then stays
+# alive so it does not re-trigger.
+apiVersion: v1alpha1
+kind: ContainerConfig
+name: eee-uevent
+image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+entrypoint:
+  - /bin/sh
+args:
+  - -c
+  - 'sleep 5; echo add > /hostsys/class/net/eth0/uevent; while true; do sleep 3600; done'
+mounts:
+  - hostPath:
+      source: /sys
+      destination: /hostsys
+security:
+  profile: privileged
+network:
+  mode: host
+resources:
+  limits:
+    cpu: 50m
+    memory: 16MiB
+dependsOn:
+  paths:
+    - /run/udev/control
+    - /sys/class/net/eth0/uevent
+  networks:
+    - addresses
+    - etcfiles
