@@ -493,12 +493,6 @@
       "automerge": false
     },
     {
-      // Remove this rule when the migration to Talos is complete.
-      "description": "Talos migration freeze: merge nothing under flux/ automatically.",
-      "matchFileNames": ["flux/**"],
-      "automerge": false
-    },
-    {
       "description": "Keep Talos on the 1.14 series during the migration; never automerge.",
       "matchPackageNames": ["siderolabs/talos"],
       "allowedVersions": "<1.15.0",
