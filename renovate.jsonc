@@ -491,6 +491,12 @@
         "envoyproxy/envoy"
       ],
       "automerge": false
+    },
+    {
+      // Remove this rule when the migration to Talos is complete.
+      "description": "Talos migration freeze: merge nothing under flux/ automatically.",
+      "matchFileNames": ["flux/**"],
+      "automerge": false
     }
   ],
 
