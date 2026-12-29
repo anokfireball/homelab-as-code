@@ -1578,13 +1578,14 @@ spec:
           }
     # A non-empty `capabilities` list in an ApplyConfiguration expression is
     # rejected by this apiserver (metric error_type=invalid_error; failurePolicy:
-    # Ignore hides it; Grafana alert map-admission-errors), so drop ALL is applied
-    # as a JSONPatch to every container, addressed by index. The mutation above
-    # creates each container's securityContext.
+    # Ignore hides it; Grafana alert map-admission-errors), so capabilities are
+    # applied as a JSONPatch to every container, addressed by index. The mutation
+    # above creates each container's securityContext. DAC_READ_SEARCH lets the
+    # root cert agent read the cluster CA key where it is not root-readable.
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          object.spec.containers.transformList(i, c, JSONPatch{op: "add", path: "/spec/containers/" + string(i) + "/securityContext/capabilities", value: {"drop": ["ALL"]}})
+          object.spec.containers.transformList(i, c, JSONPatch{op: "add", path: "/spec/containers/" + string(i) + "/securityContext/capabilities", value: {"drop": ["ALL"], "add": ["DAC_READ_SEARCH"]}})
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding
