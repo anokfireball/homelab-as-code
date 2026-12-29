@@ -7,8 +7,8 @@ version = 3
   discard_unpacked_layers = false
 
 [plugins.'io.containerd.cri.v1.images'.registry]
-  # required by spegel
-  config_path = '/etc/containerd/certs.d'
+  # required by spegel; the second path is the Talos containerd hosts directory
+  config_path = '/etc/containerd/certs.d:/etc/cri/conf.d/hosts'
 
 [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc]
   runtime_type = 'io.containerd.runc.v2'

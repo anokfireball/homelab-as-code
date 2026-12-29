@@ -17,21 +17,45 @@
       until: health_readyz.rc == 0
       changed_when: false
 
+    # kubeadm runs etcd as a pod, Talos runs it on the host. Any remaining kubeadm pod can
+    # query the health and membership of the whole cluster, so one is enough during the mix.
     - name: all etcd members healthy
       when: health_etcd | default(true)
       shell: |
         set -o pipefail
         expected={{ groups['controlplane'] | length }}
-        for pod in $(kubectl -n kube-system get pods -l component=etcd --field-selector=status.phase=Running -o name); do
-          if out=$(kubectl -n kube-system exec "$pod" -- etcdctl --endpoints=https://127.0.0.1:2379 \
-              --cacert=/etc/kubernetes/pki/etcd/ca.crt \
-              --cert=/etc/kubernetes/pki/etcd/server.crt \
-              --key=/etc/kubernetes/pki/etcd/server.key \
-              endpoint health --cluster 2>&1); then
-            echo "$out"
-            [ "$(grep -c 'is healthy' <<<"$out")" -eq "$expected" ] && exit 0
+        pods=$(kubectl -n kube-system get pods -l component=etcd --field-selector=status.phase=Running -o name) || {
+          echo "cannot list kubeadm etcd pods" >&2
+          exit 1
+        }
+        if [ -z "$pods" ]; then
+          echo "no running kubeadm etcd pods; this role does not apply without a kubeadm control plane" >&2
+          exit 1
+        fi
+        last_error=""
+        for pod in $pods; do
+          etcdctl_cmd=(etcdctl --endpoints=https://127.0.0.1:2379 \
+            --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+            --cert=/etc/kubernetes/pki/etcd/server.crt \
+            --key=/etc/kubernetes/pki/etcd/server.key)
+          if out=$(kubectl -n kube-system exec "$pod" -- "${etcdctl_cmd[@]}" endpoint health --cluster 2>&1); then
+            if members=$(kubectl -n kube-system exec "$pod" -- "${etcdctl_cmd[@]}" member list 2>/dev/null); then
+              healthy=$(printf '%s\n' "$out" | grep -c 'is healthy')
+              member_count=$(printf '%s\n' "$members" | grep -c .)
+              if [ "$healthy" -eq "$expected" ] && [ "$member_count" -eq "$expected" ]; then
+                echo "$out"
+                echo "etcd: $member_count/$expected members, $healthy/$expected healthy"
+                exit 0
+              fi
+              last_error="$out; etcd: $member_count/$expected members, $healthy/$expected healthy (via $pod)"
+            else
+              last_error="cannot list etcd members through $pod"
+            fi
+          else
+            last_error="$out"
           fi
         done
+        echo "$last_error" >&2
         exit 1
       args:
         executable: /bin/bash

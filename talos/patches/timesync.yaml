@@ -1,0 +1,7 @@
+# On live nodes apply as delete+replace; a merge duplicates ntp.servers.
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+bootTimeout: 3m0s
+ntp:
+  servers:
+    - time.cloudflare.com

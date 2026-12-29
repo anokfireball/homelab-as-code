@@ -1,5 +1,9 @@
 ---
+# Installed from Git, not from galaxy.ansible.com, so that an outage there cannot block CI or a rebuild.
 collections:
-  - community.general
-  - name: community.sops
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 14.1.0
+  - name: https://github.com/ansible-collections/community.sops.git
+    type: git
     version: 2.5.2
