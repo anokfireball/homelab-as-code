@@ -7,3 +7,11 @@ flux/secrets/*
 !flux/secrets/*.sops.yaml
 
 .decrypted~*
+
+# Generated Talos files (machine configs, talosconfig, PKI) contain keys: allow only known files.
+talos/*
+!talos/*.sops.yaml
+!talos/schematic.yaml
+!talos/versions.yaml
+!talos/patches/
+!talos/nodes/
