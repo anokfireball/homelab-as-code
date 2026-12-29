@@ -1,0 +1,15 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+controlPlaneEndpoint: "{{ vip }}:6443"
+networking:
+  podSubnet: "{{ pod_network_cidr_v4 }},{{ pod_network_cidr_v6 }}"
+  serviceSubnet: "{{ service_cidr_v4 }},{{ service_cidr_v6 }}"
+controllerManager:
+  # Calico IPAM assigns pod IPs, so node podCIDRs are unused; matches the live cluster,
+  # where node IPAM would clash with the podCIDRs left from the old pod range.
+  extraArgs:
+    - name: allocate-node-cidrs
+      value: "false"
