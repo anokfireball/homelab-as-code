@@ -58,7 +58,11 @@ spec:
     defaultSettings:
       backupTarget: nfs://192.168.1.2:/mnt/tank/Backup/longhorn
       backupCompressionMethod: None
+      # New nodes get their default disk at the Talos user volume mount; existing disks keep their paths.
+      defaultDataPath: /var/mnt/longhorn/
       rwxVolumeFastFailover: true
+      # An empty-key Exists toleration (kubeadm taint syntax) matches all taints, so tainted control-plane disks stay schedulable.
+      taintToleration: ":"
       # move a volume's last healthy replica off a node before allowing its drain (upgrade.yaml relies on this)
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
       # orphaned instances keep instance-manager pods (and their PDBs) alive, which blocks drains;
