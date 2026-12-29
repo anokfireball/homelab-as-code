@@ -1,0 +1,9 @@
+customization:
+  extraKernelArgs: [net.ifnames=0]
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
+      - siderolabs/i915
+      - siderolabs/realtek-firmware
+      - siderolabs/nfs-utils
