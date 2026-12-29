@@ -26,7 +26,8 @@ spec:
     securityContext:
       runAsGroup: 1000
     deschedulerPolicy:
-      nodeSelector: "node-role.kubernetes.io/worker="
+      # Matches nodes without the control-plane role label; workers keep no special role label.
+      nodeSelector: "!node-role.kubernetes.io/control-plane"
       profiles:
         - name: default
           pluginConfig:

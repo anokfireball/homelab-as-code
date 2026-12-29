@@ -1,0 +1,33 @@
+# Install disk selector is filled in by render.sh from the hardware identifiers file.
+# Layer2VIPConfig is added by render.sh when this node is listed in VIP_NODES.
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: controlplane3
+auto: off
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: eth0
+addresses:
+  - address: fd08:192:168:1::213/64
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: '__INSTALL_DISK_MATCH__'
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 40GiB
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 10GiB
+  grow: true
