@@ -5,6 +5,9 @@ kind: Installation
 metadata:
   name: default
 spec:
+  # Neither Calico's CSI driver nor its FlexVolume plugin is used.
+  kubeletVolumePluginPath: None
+  flexVolumePath: None
   calicoNetwork:
     bgp: Disabled
     # eth0 holds three global IPv6 addresses: the static ULA from 60-k8s-ipv6.yaml.j2, a SLAAC ULA and a SLAAC
