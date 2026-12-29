@@ -1,0 +1,2 @@
+# renovate: datasource=github-releases depName=siderolabs/talos
+talos_version: v1.14.8
