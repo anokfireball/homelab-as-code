@@ -497,6 +497,12 @@
       "description": "Talos migration freeze: merge nothing under flux/ automatically.",
       "matchFileNames": ["flux/**"],
       "automerge": false
+    },
+    {
+      "description": "Keep Talos on the 1.14 series during the migration; never automerge.",
+      "matchPackageNames": ["siderolabs/talos"],
+      "allowedVersions": "<1.15.0",
+      "automerge": false
     }
   ],
 
@@ -522,6 +528,17 @@
       "managerFilePatterns": ["/ansible/.+\\.ya?ml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\n\\s*[\\w-]+: \"?(?<currentValue>[^\"\\s]+)\"?"
+      ],
+      "versioningTemplate": "semver"
+    },
+
+    // ── Talos ────────────────────────────────────────────────────────────
+    {
+      "customType": "regex",
+      "description": "Talos version annotated with a `# renovate:` comment.",
+      "managerFilePatterns": ["/talos/versions\\.yaml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[\\w-]+: \"?(?<currentValue>[^\"\\s]+)\"?"
       ],
       "versioningTemplate": "semver"
     },

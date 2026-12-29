@@ -1,0 +1,11 @@
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    enabled: true
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+      - path: /apis/login.concierge.pinniped.dev/v1alpha1/tokencredentialrequests
+  jwt: []
