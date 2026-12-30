@@ -4,8 +4,8 @@
 # Usage: render.sh <secrets.yaml> <hardware.yaml> <outdir> [node...]
 #
 # Reads the Talos version from talos/versions.yaml, the schematic version pin
-# from talos/schematic.yaml, and the per-node disk identifiers from the hardware
-# identifiers file. Writes mode-600 rendered files into a mode-700 outdir outside
+# from talos/schematic.yaml, and the per-node disk identifiers and Gatus push
+# tokens from the hardware file. Writes mode-600 rendered files into a mode-700 outdir outside
 # the git repository and validates each node config with
 # `talosctl validate --mode metal --strict`. Never contacts a cluster.
 set -euo pipefail
@@ -110,18 +110,26 @@ chmod 700 -- "$TMP"
 mkdir -p "$TMP/nodes" "$TMP/generated" "$TMP/validated"
 chmod 700 "$TMP/nodes" "$TMP/generated" "$TMP/validated"
 
-# Substitute the install-disk selector from the hardware identifiers into each
-# node patch; fail on missing node entries or missing disk identifiers.
-"$PYTHON" - "$HARDWARE_FILE" "$NODE_DIR" "$TMP/nodes" "${NODES[@]}" <<'PY'
+# Substitute the install-disk selector and the Gatus push token from the hardware
+# file into the node patches; fail on missing node entries or values.
+"$PYTHON" - "$HARDWARE_FILE" "$NODE_DIR" "$TMP/nodes" "$PATCH_DIR/heartbeat.yaml" "${NODES[@]}" <<'PY'
 import json
 import os
+import re
 import sys
 import yaml
 
 hw_path = sys.argv[1]
 node_dir = sys.argv[2]
 out_dir = sys.argv[3]
-nodes = sys.argv[4:]
+heartbeat_file = sys.argv[4]
+nodes = sys.argv[5:]
+
+with open(heartbeat_file, encoding="utf-8") as fh:
+    heartbeat = fh.read()
+for placeholder in ("__GATUS_NODE__", "__GATUS_PUSH_TOKEN__"):
+    if heartbeat.count(placeholder) != 1:
+        sys.exit(f"{heartbeat_file}: expected exactly one {placeholder} placeholder")
 
 with open(hw_path, encoding="utf-8") as fh:
     data = yaml.safe_load(fh) or {}
@@ -156,6 +164,17 @@ for node in nodes:
         sys.exit(f"{node_file}: expected exactly one {token} placeholder, found {count}")
     text = text.replace(token, "'" + selector + "'")
     out_path = os.path.join(out_dir, f"{node}.yaml")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.chmod(out_path, 0o600)
+
+    push_token = entry.get("gatusPushToken")
+    if not isinstance(push_token, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", push_token):
+        sys.exit(f"{hw_path}: node {node} has no valid gatusPushToken")
+    # Gatus names the nodes controlplane-1, worker-1, ...
+    text = heartbeat.replace("__GATUS_NODE__", re.sub(r"(\d+)$", r"-\1", node))
+    text = text.replace("__GATUS_PUSH_TOKEN__", push_token)
+    out_path = os.path.join(out_dir, f"{node}-heartbeat.yaml")
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(text)
     os.chmod(out_path, 0o600)
@@ -216,7 +235,7 @@ for node in "${NODES[@]}"; do
   if is_vip "$node"; then
     patches+=("$PATCH_DIR/vip.yaml")
   fi
-  patches+=("$TMP/nodes/$node.yaml")
+  patches+=("$TMP/nodes/$node.yaml" "$TMP/nodes/$node-heartbeat.yaml")
   if [[ "$node" == worker1 ]]; then
     patches+=("$PATCH_DIR/worker1-nic.yaml")
   fi

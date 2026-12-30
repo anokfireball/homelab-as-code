@@ -1,0 +1,38 @@
+# Tells Gatus every 30 seconds that the node is up and reaches the internet; Gatus alerts when nothing arrives for a
+# minute. Talos runs it directly, so it does not depend on Kubernetes. render.sh fills in the endpoint name and the token.
+apiVersion: v1alpha1
+kind: ContainerConfig
+name: gatus-heartbeat
+image: ghcr.io/anokfireball/base-image:3.24.4@sha256:873115ac2d2f5c7b640839160ade8c2047aa3e31af4b17911812d6acc19df6e5
+entrypoint:
+  - /bin/sh
+args:
+  - -c
+  # Gatus matches the key literally, so the brackets stay in the URL and curl runs with -g. Only a changed result is logged.
+  - |
+    last=""
+    while true; do
+      code=$(curl -g -sS -o /dev/null -w '%{http_code}' -m 10 -X POST -H "Authorization: Bearer $GATUS_TOKEN" "$GATUS_URL")
+      [ "$code" = "$last" ] || echo "$(date -u +%FT%TZ) HTTP $code"
+      last=$code
+      sleep 30
+    done
+environment:
+  - GATUS_URL=https://gatus.kthxbye.cyou/api/v1/endpoints/k8s-homelab___GATUS_NODE__-[push]/external?success=true
+  - GATUS_TOKEN=__GATUS_PUSH_TOKEN__
+runAs:
+  uid: 65534
+  gid: 65534
+security:
+  profile: restricted
+network:
+  mode: host
+resources:
+  limits:
+    cpu: 50m
+    memory: 32MiB
+dependsOn:
+  networks:
+    - addresses
+    - etcfiles
+  time: true
