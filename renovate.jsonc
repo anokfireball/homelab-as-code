@@ -601,7 +601,7 @@
       // healthcheck annotations. Bumping an annotation forces a Helm re-apply,
       // so the mutated healthcheck re-rolls.
       "description": "anokfireball/base-image pins outside HelmRelease image values.",
-      "managerFilePatterns": ["/flux/.+\\.ya?ml$/"],
+      "managerFilePatterns": ["/flux/.+\\.ya?ml$/", "/talos/patches/heartbeat\\.yaml$/"],
       "matchStrings": [
         "image: ghcr\\.io/anokfireball/base-image:(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]+)",
         "healthcheckImage: ghcr\\.io/anokfireball/base-image:(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]+)"
