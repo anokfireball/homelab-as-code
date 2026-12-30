@@ -404,6 +404,29 @@
       "groupName": "kyverno"
     },
 
+    {
+      // The app-template release notes only name the common library version
+      // they bundle. The tracker in flux/repositories/bjw-s.yaml puts the
+      // library's own notes, including skipped versions, in the same PR.
+      // common releases first: minimumGroupSize holds back a branch with only
+      // the tracker. app-template alone counts once per HelmRelease.
+      "description": "Group the app-template chart with its common library.",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["app-template", "common"],
+      "groupName": "app-template",
+      "minimumGroupSize": 2
+    },
+    {
+      // Renovate shows the release notes of one GitHub releases list once per
+      // PR, and both charts are released from the same repository. It compares
+      // the URL case-sensitively, GitHub does not, so the capital B makes the
+      // library count as a second source. Do not "fix" the spelling.
+      "description": "Keep the common library's release notes next to app-template's.",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["common"],
+      "sourceUrl": "https://github.com/Bjw-s-labs/helm-charts"
+    },
+
     // ── Automerge ────────────────────────────────────────────────────────
     // Renovate turns on GitHub auto-merge (platformAutomerge, on by default);
     // GitHub merges once the required "CI - Success" check passes.
@@ -485,8 +508,10 @@
         "docker.io/longhornio/csi-snapshotter",
         // A Pi-hole chart update also moves the image pin to its appVersion.
         "pihole",
-        // One chart version renders many HelmReleases at once.
+        // One chart version renders many HelmReleases at once; common is the
+        // library it is built on, released first.
         "app-template",
+        "common",
         // The data plane runs a single replica, so each merge restarts it.
         "envoyproxy/envoy"
       ],
@@ -631,6 +656,14 @@
       "matchStrings": ["gnetId: (?<depName>\\d+)\\n\\s*revision: (?<currentValue>\\d+)"],
       "datasourceTemplate": "custom.grafana-dashboard",
       "versioningTemplate": "regex:^(?<major>\\d+)$"
+    },
+
+    {
+      "customType": "regex",
+      "description": "bjw-s common library version tracked for release notes.",
+      "managerFilePatterns": ["/flux/repositories/bjw-s.yaml/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) registryUrl=(?<registryUrl>\\S+)\\n# common library: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "versioningTemplate": "semver"
     },
 
     // ── Flux: vendored manifests and CRD sources ─────────────────────────

@@ -1,3 +1,7 @@
+# Not deployed: Renovate tracks the library app-template is built on, so
+# app-template PRs include its release notes.
+# renovate: datasource=helm depName=common registryUrl=https://bjw-s-labs.github.io/helm-charts
+# common library: 5.5.2
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
