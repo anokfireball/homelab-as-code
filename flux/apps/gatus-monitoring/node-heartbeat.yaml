@@ -1,0 +1,78 @@
+# Tells Gatus every 30 seconds that a node is up and reaches the internet; Gatus alerts when nothing arrives for a
+# minute. A DaemonSet, because Talos has no cron on the host.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: gatus-node-heartbeat
+  namespace: monitoring-system
+  labels:
+    app.kubernetes.io/name: gatus-node-heartbeat
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gatus-node-heartbeat
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gatus-node-heartbeat
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: heartbeat
+          image: ghcr.io/anokfireball/base-image:3.24.4@sha256:873115ac2d2f5c7b640839160ade8c2047aa3e31af4b17911812d6acc19df6e5
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: GATUS_ENDPOINTS
+              value: https://gatus.${SERVICE_DOMAIN}/api/v1/endpoints
+          command: ["sh", "-c"]
+          args:
+            # Gatus matches the key literally, so the brackets stay in the URL and curl runs with -g. The token is never
+            # printed. Only changes of the result are logged.
+            - |
+              trap 'exit 0' TERM
+              node=$(echo "$NODE_NAME" | sed 's/[0-9]*$/-&/')
+              last=""
+              while true; do
+                code=$(curl -g -sS -o /dev/null -w '%{http_code}' -m 10 -X POST \
+                  -H "Authorization: Bearer $(cat "/tokens/$NODE_NAME")" \
+                  "$GATUS_ENDPOINTS/k8s-homelab_$node-[push]/external?success=true")
+                [ "$code" = "$last" ] || echo "$(date -u +%FT%TZ) k8s-homelab_$node-[push] -> HTTP $code"
+                last=$code
+                sleep 30 &
+                wait $!
+              done
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tokens
+              mountPath: /tokens
+              readOnly: true
+      volumes:
+        - name: tokens
+          secret:
+            secretName: gatus-node-heartbeat
+            defaultMode: 0440

@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - scrape-config.yaml
   - dashboard.yaml
+  - node-heartbeat.yaml
