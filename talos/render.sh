@@ -34,9 +34,8 @@ LIVE_K8S_VERSION="${LIVE_K8S_VERSION:-v1.37.3}"
 SCHEMATIC_ID="0627075520d24e6a0ab6d09638e369e22374406e3f4ac8b9992d1aa3b1b2cc65"
 SCHEMATIC_SHA256="77ef3553e3b0378b1fec760de44958df76232db519aeb613ec1fabdcdbe9ac87"
 
-# Nodes that receive the Layer2VIPConfig; set VIP_NODES when re-rendering after
-# the VIP handover.
-VIP_NODES="${VIP_NODES:-controlplane3}"
+# Nodes that receive the Layer2VIPConfig.
+VIP_NODES="${VIP_NODES:-controlplane1 controlplane2 controlplane3}"
 
 TALOSCTL="${TALOSCTL:-talosctl}"
 PYTHON=/usr/bin/python3
