@@ -11,3 +11,7 @@ data:
   # trust private ranges for X-Forwarded-For.
   CLUSTER_POD_CIDR_V4: 172.20.0.0/16
   CLUSTER_POD_CIDR_V6: fd08:172:20::/56
+  # Service CIDRs (service_cidr_v4/_v6 in the same ansible vars file), for allow lists that
+  # cover ClusterIPs (gluetun outbound, Nextcloud trusted_proxies).
+  CLUSTER_SERVICE_CIDR_V4: 172.16.0.0/20
+  CLUSTER_SERVICE_CIDR_V6: fd08:172:16::/112
