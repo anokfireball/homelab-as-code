@@ -25,7 +25,7 @@ spec:
           main:
             image:
               repository: ghcr.io/linuxserver/sabnzbd
-              tag: 5.2.0@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a
+              tag: 5.2.1@sha256:dfadf85afbfbc13e93454e6f281cfdfc0ede61f91430274c095d35905862466b
             probes:
               liveness:
                 enabled: true
